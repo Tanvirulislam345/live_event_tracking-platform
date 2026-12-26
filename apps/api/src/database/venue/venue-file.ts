@@ -37,7 +37,7 @@ const bookingPromotion = z.strictObject({
   maxDiscountBdt: amount.optional(),
 });
 
-/** The format of a venue JSON file. People write BDT and percent; load-venue.ts converts them. */
+/** The format of a venue JSON file. People write BDT and percent. load-venue.ts converts them. */
 export const venueFileSchema = z
   .strictObject({
     slug: z.string().regex(/^[a-z0-9-]+$/, 'Use lowercase letters, digits and dashes'),

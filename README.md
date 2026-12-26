@@ -24,7 +24,7 @@ Seat holds, pricing, payments, live updates and reports.
 time it starts, so changing it later also needs a new database volume.
 
 `docker compose up` also creates the tables, the venue from the brief and the test accounts. Running it again
-changes nothing that already exists.
+keeps the venue as it is and gives the test accounts the current password from `.env`.
 
 ## Test accounts
 
@@ -65,7 +65,7 @@ npm run db:generate -w api -- --name describe_the_change
 
 ## Checks
 
-The tests start their own temporary PostgreSQL, so Docker must be running. They never touch your data.
+The tests start their own temporary PostgreSQL and Redis, so Docker must be running. They never touch your data.
 
 ```bash
 npm install

@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { events, sections } from './venue.js';
 
-/** SEAT lowers the price of single seats. BOOKING lowers the subtotal, and only one can apply. */
+/** SEAT lowers the price of single seats. BOOKING lowers the subtotal. Only one BOOKING applies. */
 export const promotionScope = pgEnum('promotion_scope', ['SEAT', 'BOOKING']);
 
 /** An empty condition column means "no such condition". */

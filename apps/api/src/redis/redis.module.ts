@@ -11,7 +11,7 @@ function createRedis(env: Env): Redis {
   const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1 });
   const logger = new Logger('Redis');
 
-  // ioredis reconnects by itself; this only reports the problem.
+  // ioredis reconnects by itself. This only logs the problem.
   redis.on('error', (error) => logger.error(`Connection problem: ${error.message}`));
 
   return redis;

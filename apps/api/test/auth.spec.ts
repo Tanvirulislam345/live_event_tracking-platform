@@ -65,7 +65,7 @@ describe('sign-in and roles', () => {
     expect((await api.login('not-an-email')).status).toBe(400);
   });
 
-  it('answers 401 without a cookie, and with a changed or expired one', async () => {
+  it('answers 401 for a missing, changed or expired cookie', async () => {
     const { Cookie } = await api.signIn('customer@example.com');
     const expired = await api.app
       .get(JwtService, { strict: false })
