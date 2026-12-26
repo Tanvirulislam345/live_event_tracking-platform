@@ -12,5 +12,7 @@ ENV NODE_ENV=production
 COPY --from=build /repo/node_modules /repo/node_modules
 COPY --from=build /repo/apps/api/package.json ./
 COPY --from=build /repo/apps/api/dist dist
+COPY apps/api/migrations migrations
+COPY apps/api/venues venues
 USER node
 CMD ["node", "dist/main.js"]

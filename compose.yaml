@@ -13,8 +13,8 @@ x-api: &api
     REDIS_URL: redis://redis:6379
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
   depends_on:
-    postgres:
-      condition: service_healthy
+    db-setup:
+      condition: service_completed_successfully
     redis:
       condition: service_healthy
 
@@ -43,6 +43,21 @@ services:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 2s
       retries: 30
+
+  # Runs once and stops: creates the tables, then loads the venue.
+  db-setup:
+    <<: *api
+    command:
+      - sh
+      - -c
+      - |
+        node dist/database/commands/migrate.js &&
+        node dist/database/commands/load-venue.js venues/dhaka-winter-concert.json
+    # A new venue file on this computer is visible here without a rebuild.
+    volumes: ['./apps/api/venues:/repo/apps/api/venues:ro']
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   api:
     <<: *api
