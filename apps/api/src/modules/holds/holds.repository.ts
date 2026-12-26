@@ -151,6 +151,19 @@ export async function findByIdempotencyKey(tx: Transaction, customerId: number, 
   return booking;
 }
 
+/** The price that was fixed when the hold was made. */
+export const PRICE_FIELDS = {
+  grossPoisha: bookings.grossPoisha,
+  seatDiscountPoisha: bookings.seatDiscountPoisha,
+  seatPromotionNames: bookings.seatPromotionNames,
+  subtotalPoisha: bookings.subtotalPoisha,
+  bookingDiscountPoisha: bookings.bookingDiscountPoisha,
+  bookingPromotionName: bookings.bookingPromotionName,
+  serviceFeePoisha: bookings.serviceFeePoisha,
+  vatPoisha: bookings.vatPoisha,
+  payablePoisha: bookings.payablePoisha,
+};
+
 /** The booking as the customer sees it. */
 export async function readHold(executor: Executor, bookingId: string) {
   const [booking] = await executor
@@ -160,17 +173,7 @@ export async function readHold(executor: Executor, bookingId: string) {
       status: bookings.status,
       createdAt: bookings.createdAt,
       expiresAt: bookings.expiresAt,
-      price: {
-        grossPoisha: bookings.grossPoisha,
-        seatDiscountPoisha: bookings.seatDiscountPoisha,
-        seatPromotionNames: bookings.seatPromotionNames,
-        subtotalPoisha: bookings.subtotalPoisha,
-        bookingDiscountPoisha: bookings.bookingDiscountPoisha,
-        bookingPromotionName: bookings.bookingPromotionName,
-        serviceFeePoisha: bookings.serviceFeePoisha,
-        vatPoisha: bookings.vatPoisha,
-        payablePoisha: bookings.payablePoisha,
-      },
+      price: PRICE_FIELDS,
     })
     .from(bookings)
     .innerJoin(events, eq(events.id, bookings.eventId))

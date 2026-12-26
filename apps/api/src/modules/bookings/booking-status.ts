@@ -22,6 +22,14 @@ export function canChangeStatus(from: BookingStatus, to: BookingStatus): boolean
   return NEXT_STATUSES[from].includes(to);
 }
 
+/** A hold is over at `expiresAt`, even when no worker has marked it as expired yet. */
+export function getCurrentStatus(
+  { status, expiresAt }: { status: BookingStatus; expiresAt: Date },
+  at: Date,
+): BookingStatus {
+  return status === 'HELD' && expiresAt <= at ? 'EXPIRED' : status;
+}
+
 /**
  * The only place that changes a booking status. A booking that is no longer in the `from` status
  * stays as it is. Returns the ids that really changed.
