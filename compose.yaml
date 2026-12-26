@@ -50,7 +50,7 @@ services:
       interval: 2s
       retries: 30
 
-  # Runs once and stops: creates the tables, the venue and the test accounts.
+  # Runs once and stops: creates the tables, the venue, the test accounts and the bookings of the brief.
   db-setup:
     <<: *api
     command:
@@ -59,7 +59,8 @@ services:
       - |
         node dist/database/commands/migrate.js &&
         node dist/database/commands/load-venue.js venues/dhaka-winter-concert.json &&
-        node dist/database/commands/seed-users.js
+        node dist/database/commands/seed-users.js &&
+        node dist/database/commands/seed-bookings.js
     environment:
       <<: *api-environment
       SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:?set it in .env}

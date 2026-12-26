@@ -23,8 +23,10 @@ Seat holds, pricing, payments, live updates and reports.
 `.env` holds every sensitive value and is never committed. PostgreSQL saves its password the first
 time it starts, so changing it later also needs a new database volume.
 
-`docker compose up` also creates the tables, the venue from the brief and the test accounts. Running it again
-keeps the venue as it is and gives the test accounts the current password from `.env`.
+`docker compose up` also creates the tables, the venue from the brief, the test accounts and the paid bookings B1 to
+B6. Running it again keeps the venue and the bookings as they are and gives the test accounts the
+current password from `.env`. The six bookings belong to `customer@example.com`. Their dates come from
+the brief, so they are between 30 December 2026 and 10 January 2027.
 
 ## Test accounts
 
