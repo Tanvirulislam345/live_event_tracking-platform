@@ -14,6 +14,8 @@ import { DATABASE } from '../../database/database.module.js';
 import { bookings } from '../../database/schema/index.js';
 import { loadPromotions } from '../pricing/load-promotions.js';
 import { priceBooking, type PricedBooking } from '../pricing/price-booking.js';
+import { recordSeatChange } from '../seat-map/record-seat-change.js';
+import { SeatMapPublisher } from '../seat-map/seat-map.publisher.js';
 import type { CreateHoldInput, SeatSelectionInput } from './hold.schema.js';
 import {
   endHolds,
@@ -40,6 +42,7 @@ export class HoldsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly clock: Clock,
+    private readonly seatMap: SeatMapPublisher,
   ) {}
 
   /** Holds every selected seat or none. Everything happens in one transaction. */
@@ -49,13 +52,13 @@ export class HoldsService {
     const requestFingerprint = createFingerprint(input);
 
     try {
-      return await this.database.transaction(async (tx) => {
+      const { hold, change } = await this.database.transaction(async (tx) => {
         await lockRowsByLabel(tx, event.id, rowLabels);
 
         const earlier = await findByIdempotencyKey(tx, customerId, idempotencyKey);
         if (earlier) {
           if (earlier.requestFingerprint !== requestFingerprint) throw keyReused();
-          return readHold(tx, earlier.id);
+          return { hold: await readHold(tx, earlier.id), change: null };
         }
 
         // Read the clock after the lock, because waiting for it may have taken a while.
@@ -64,7 +67,7 @@ export class HoldsService {
         const selectedSeats = pickSelectedSeats(rowSeats, input.seats);
         rejectViolations(findAllViolations(event, rowSeats, selectedSeats, at));
 
-        await endHolds(tx, findExpiredHolds(rowSeats, at), 'EXPIRED', at);
+        const endedIds = await endHolds(tx, findExpiredHolds(rowSeats, at), 'EXPIRED', at);
 
         const price = await this.calculatePrice(tx, event, selectedSeats, input.coupon, at);
         const bookingId = await insertHold(
@@ -81,8 +84,14 @@ export class HoldsService {
           price,
         );
 
-        return readHold(tx, bookingId);
+        return {
+          hold: await readHold(tx, bookingId),
+          change: await recordSeatChange(tx, event.id, [bookingId, ...endedIds], at),
+        };
       });
+
+      this.seatMap.publish(change);
+      return hold;
     } catch (error) {
       // Two requests used one key at the same moment for seats in different rows.
       if (hasViolatedConstraint(error, 'bookings_customer_key_unique')) throw keyReused();
@@ -92,23 +101,30 @@ export class HoldsService {
 
   /** Gives the seats back before the hold ends. Calling it twice is harmless. */
   async release(customerId: number, bookingId: string): Promise<void> {
-    await this.database.transaction(async (tx) => {
+    const change = await this.database.transaction(async (tx) => {
       await lockRowsOfBooking(tx, bookingId);
 
       const [booking] = await tx
-        .select({ status: bookings.status, expiresAt: bookings.expiresAt })
+        .select({
+          eventId: bookings.eventId,
+          status: bookings.status,
+          expiresAt: bookings.expiresAt,
+        })
         .from(bookings)
         .where(and(eq(bookings.id, bookingId), eq(bookings.customerId, customerId)));
 
       if (!booking) throw new NotFoundException('Hold not found');
-      if (booking.status === 'EXPIRED' || booking.status === 'RELEASED') return;
+      if (booking.status === 'EXPIRED' || booking.status === 'RELEASED') return null;
       if (booking.status !== 'HELD') {
         throw new ConflictException('This booking is paid. Cancel it instead.');
       }
 
       const at = this.clock.now();
       await endHolds(tx, [bookingId], booking.expiresAt <= at ? 'EXPIRED' : 'RELEASED', at);
+      return recordSeatChange(tx, booking.eventId, [bookingId], at);
     });
+
+    this.seatMap.publish(change);
   }
 
   /** Shows the price before holding. It locks nothing and saves nothing. */

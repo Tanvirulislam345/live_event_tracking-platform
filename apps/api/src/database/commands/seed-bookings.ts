@@ -6,6 +6,7 @@ import { ConfigModule } from '../../config/config.module.js';
 import { HoldsService } from '../../modules/holds/holds.service.js';
 import { PaymentsService } from '../../modules/payments/payments.service.js';
 import { WebhookService } from '../../modules/payments/webhook.service.js';
+import { SeatMapPublisher } from '../../modules/seat-map/seat-map.publisher.js';
 import { TicketQueue } from '../../modules/tickets/ticket.queue.js';
 import { DATABASE, DatabaseModule } from '../database.module.js';
 import type { Database } from '../database.js';
@@ -23,6 +24,8 @@ const clock = new SettableClock(SEED_BOOKINGS[0]!.at);
     { provide: Clock, useValue: clock },
     // No Redis is needed here. The recovery scan of the worker creates the tickets.
     { provide: TicketQueue, useValue: { request: () => undefined } },
+    // Open maps notice the new bookings through the version check.
+    { provide: SeatMapPublisher, useValue: { publish: () => undefined } },
   ],
 })
 class SeedModule {}

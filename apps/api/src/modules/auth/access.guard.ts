@@ -8,9 +8,13 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { UserRole } from '../../database/schema/index.js';
 import { ALLOWED_ROLE, IS_PUBLIC, type AuthenticatedRequest } from './access.decorators.js';
+import type { SessionUser } from './session-user.js';
 import { SessionService } from './session.service.js';
 
-/** Runs before every REST request: first "who are you?" (401), then "may you do this?" (403). */
+/**
+ * Runs before every REST request and every WebSocket message:
+ * first "who are you?" (401), then "may you do this?" (403).
+ */
 @Injectable()
 export class AccessGuard implements CanActivate {
   constructor(
@@ -23,9 +27,7 @@ export class AccessGuard implements CanActivate {
 
     if (this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, targets)) return true;
 
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const user = await this.sessions.readUser(request.headers.cookie);
-
+    const user = await this.identify(context);
     if (!user) throw new UnauthorizedException('Please sign in');
 
     const allowedRole = this.reflector.getAllAndOverride<UserRole | undefined>(
@@ -37,7 +39,18 @@ export class AccessGuard implements CanActivate {
       throw new ForbiddenException(`This needs the ${allowedRole} role`);
     }
 
-    request.user = user;
     return true;
+  }
+
+  private async identify(context: ExecutionContext): Promise<SessionUser | null> {
+    // The cookie of a socket is checked once, when it connects. See seat-map.gateway.ts.
+    if (context.getType() === 'ws') {
+      return context.switchToWs().getClient<{ data: { user?: SessionUser } }>().data.user ?? null;
+    }
+
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const user = await this.sessions.readUser(request.headers.cookie);
+    if (user) request.user = user;
+    return user;
   }
 }

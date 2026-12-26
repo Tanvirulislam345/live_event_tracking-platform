@@ -8,6 +8,7 @@ import { CancellationsModule } from './modules/cancellations/cancellations.modul
 import { FakeGatewayModule } from './modules/fake-gateway/fake-gateway.module.js';
 import { HoldsModule } from './modules/holds/holds.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { SeatMapModule } from './modules/seat-map/seat-map.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
 /** Everything the HTTP API needs. */
@@ -23,6 +24,7 @@ import { RedisModule } from './redis/redis.module.js';
     PaymentsModule,
     FakeGatewayModule,
     CancellationsModule,
+    SeatMapModule,
   ],
 })
 export class AppModule {}

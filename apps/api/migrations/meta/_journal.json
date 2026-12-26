@@ -43,6 +43,13 @@
       "when": 1798311040550,
       "tag": "0005_create_refunds",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798311650307,
+      "tag": "0006_add_seat_map_version",
+      "breakpoints": true
     }
   ]
 }

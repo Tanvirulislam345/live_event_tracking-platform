@@ -33,6 +33,8 @@ export const events = pgTable(
     serviceFeeMinPoisha: integer('service_fee_min_poisha').notNull(),
     serviceFeeMaxPoisha: integer('service_fee_max_poisha').notNull(),
     vatBps: integer('vat_bps').notNull(),
+    // Decision D6: goes up by one with every seat change, so a browser notices a missed message.
+    seatMapVersion: integer('seat_map_version').notNull().default(0),
   },
   (table) => [
     index('events_organizer_id_index').on(table.organizerId),

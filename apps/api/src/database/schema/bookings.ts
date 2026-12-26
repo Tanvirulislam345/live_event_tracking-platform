@@ -60,6 +60,10 @@ export const bookings = pgTable(
   (table) => [
     unique('bookings_customer_key_unique').on(table.customerId, table.idempotencyKey),
     index('bookings_event_id_index').on(table.eventId),
+    // The worker looks for ended holds every second, so it must not read all bookings.
+    index('bookings_held_expires_at_index')
+      .on(table.expiresAt)
+      .where(sql`${table.status} = 'HELD'`),
     check('bookings_expires_after_creation', sql`${table.expiresAt} > ${table.createdAt}`),
     check(
       'bookings_subtotal_matches',

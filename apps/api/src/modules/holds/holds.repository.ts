@@ -90,14 +90,14 @@ export async function readSeatsOfRows(
   }));
 }
 
-/** Ends bookings that are still HELD and gives all their seats back. */
+/** Ends bookings that are still HELD and gives all their seats back. Returns the ones it ended. */
 export async function endHolds(
   tx: Transaction,
   bookingIds: string[],
   status: 'EXPIRED' | 'RELEASED',
   at: Date,
-) {
-  if (bookingIds.length === 0) return;
+): Promise<string[]> {
+  if (bookingIds.length === 0) return [];
 
   // Another request may end the same holds from a different row, so the order matters here too.
   await tx
@@ -113,6 +113,8 @@ export async function endHolds(
     .update(bookingSeats)
     .set({ releasedAt: at })
     .where(and(inArray(bookingSeats.bookingId, endedIds), isNull(bookingSeats.releasedAt)));
+
+  return endedIds;
 }
 
 export interface NewHold {

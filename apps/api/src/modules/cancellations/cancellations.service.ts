@@ -14,6 +14,8 @@ import { changeBookingStatus } from '../bookings/booking-status.js';
 import { lockRowsOfBooking } from '../holds/holds.repository.js';
 import { joinLabels } from '../holds/seat-label.js';
 import { calculateSeatRefund, findRefundBps } from '../pricing/refund.js';
+import { recordSeatChange } from '../seat-map/record-seat-change.js';
+import { SeatMapPublisher } from '../seat-map/seat-map.publisher.js';
 import {
   countRemainingSeats,
   findOwnBooking,
@@ -45,6 +47,7 @@ export class CancellationsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly clock: Clock,
+    private readonly seatMap: SeatMapPublisher,
   ) {}
 
   /** Shows the refund before the customer decides. It locks nothing and saves nothing. */
@@ -60,7 +63,7 @@ export class CancellationsService {
 
   /** Refunds the seats and puts them back on sale. Everything happens in one transaction. */
   async cancel(request: CancellationRequest): Promise<CancelledBooking> {
-    return this.database.transaction(async (tx) => {
+    const { result, change } = await this.database.transaction(async (tx) => {
       await lockRowsOfBooking(tx, request.bookingId);
 
       // Read the clock after the lock. The refund depends on the second in which it happens.
@@ -83,7 +86,7 @@ export class CancellationsService {
       );
 
       const remainingSeats = await countRemainingSeats(tx, booking.id);
-      const status = remainingSeats === 0 ? 'CANCELLED' : 'PARTIALLY_CANCELLED';
+      const status: BookingStatus = remainingSeats === 0 ? 'CANCELLED' : 'PARTIALLY_CANCELLED';
 
       // The second partial cancellation of a booking keeps the status it already has.
       if (booking.status !== status) {
@@ -95,8 +98,14 @@ export class CancellationsService {
         if (changed.length === 0) throw new Error(`Booking ${booking.id} changed while cancelling`);
       }
 
-      return { status, ...summarize(seats, refundBps) };
+      return {
+        result: { status, ...summarize(seats, refundBps) },
+        change: await recordSeatChange(tx, booking.eventId, [booking.id], at),
+      };
     });
+
+    this.seatMap.publish(change);
+    return result;
   }
 
   /** Checks that the seats can be cancelled at this moment and calculates the refund of each one. */

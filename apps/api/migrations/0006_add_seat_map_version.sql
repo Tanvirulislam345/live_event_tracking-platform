@@ -1,0 +1,2 @@
+ALTER TABLE "events" ADD COLUMN "seat_map_version" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+CREATE INDEX "bookings_held_expires_at_index" ON "bookings" USING btree ("expires_at") WHERE "bookings"."status" = 'HELD';
