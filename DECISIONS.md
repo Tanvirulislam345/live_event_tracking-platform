@@ -50,3 +50,46 @@ TC-11 by hand, starting from the subtotal of 4,488.00 and the group discount of 
 | Payable in whole BDT | 4,443.79 rounded half up   | 4,443.79 | 4,444    |
 
 The fee is between the limits of 40 and 150 BDT, so the limits do not change it.
+
+## Part C: payments
+
+### C3. The server saves the payment, then crashes before it answers and before it queues the ticket job. What happens?
+
+1. The payment, the paid booking and the webhook event are saved in one transaction. The commit came
+   before the crash, so nothing is lost.
+2. The gateway gets no answer. It sends the event again with the same `event_id` and a new signature.
+3. The server sees that this payment has already succeeded. It saves the second delivery in
+   `webhook_events`, changes nothing else and answers 200, so the gateway stops.
+4. The tickets are still missing because the job was never queued. The worker regularly looks for paid
+   bookings without tickets and creates them.
+5. The recovery and a normal job may run for the same booking. A unique rule allows one ticket per
+   seat, so the second run adds nothing.
+
+If the crash comes before the commit, PostgreSQL undoes everything and the next delivery does the
+whole work.
+
+### D3. The payment succeeds one minute after the hold expired. What happens?
+
+If every seat is still free, the booking takes its seats back and is confirmed at the original price.
+The customer sees that the payment came late but the booking is confirmed. If even one seat has a new
+owner, the new owner keeps it and the whole payment is marked `REFUND_DUE`. The customer sees that the
+hold ended, which seats are gone and that the full payment will be refunded. I do not confirm the
+seats that are left, because someone who paid for four seats together may not want three. The lonely
+seat rule is not checked again, since the selection already passed it when the hold was made.
+
+### D4. Which booking states exist and what stops an illegal transition?
+
+| From                  | Allowed next states                            |
+| --------------------- | ---------------------------------------------- |
+| `HELD`                | `PAID`, `EXPIRED`, `RELEASED`                  |
+| `EXPIRED`             | `PAID`, only when D3 finds every seat free     |
+| `PAID`                | `PARTIALLY_CANCELLED`, `CANCELLED`             |
+| `PARTIALLY_CANCELLED` | `CANCELLED`                                    |
+| `RELEASED`            | None. A payment that still arrives is refunded |
+| `CANCELLED`           | None                                           |
+
+One function changes the status and it refuses every move that is not in this table. Its `UPDATE` also
+names the old status, so it changes nothing when another request was faster. The database adds two
+rules of its own: a booking has a payment time exactly when it was paid, and one booking can have only
+one successful payment. A failed payment is not a booking state, because the customer can try again
+until the hold ends.
