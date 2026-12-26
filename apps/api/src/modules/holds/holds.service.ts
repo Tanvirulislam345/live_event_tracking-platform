@@ -28,6 +28,7 @@ import {
   type Hold,
   type SeatWithOwner,
 } from './holds.repository.js';
+import { findExpiredHolds, isTaken } from './seat-availability.js';
 import { joinLabels, parseSeatLabel } from './seat-label.js';
 import { findViolations, type Violation } from './seat-rules.js';
 
@@ -150,23 +151,6 @@ function pickSelectedSeats(rowSeats: SeatWithOwner[], labels: string[]): SeatWit
   }
 
   return labels.flatMap((label) => seatsByLabel.get(label) ?? []);
-}
-
-/** A hold ends exactly at `expiresAt`, whether or not anything has cleaned it up. */
-function hasExpired({ owner }: SeatWithOwner, at: Date): boolean {
-  return owner?.status === 'HELD' && owner.expiresAt <= at;
-}
-
-function isTaken(seat: SeatWithOwner, at: Date): boolean {
-  return seat.owner !== null && !hasExpired(seat, at);
-}
-
-function findExpiredHolds(rowSeats: SeatWithOwner[], at: Date): string[] {
-  const bookingIds = rowSeats
-    .filter((seat) => hasExpired(seat, at))
-    .flatMap(({ owner }) => owner?.bookingId ?? []);
-
-  return [...new Set(bookingIds)];
 }
 
 function findAllViolations(

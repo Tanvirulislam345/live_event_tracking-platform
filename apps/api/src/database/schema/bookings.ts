@@ -23,6 +23,8 @@ export const bookingStatus = pgEnum('booking_status', [
   'CANCELLED',
 ]);
 
+export type BookingStatus = (typeof bookingStatus.enumValues)[number];
+
 /** A booking starts as a hold. Its price is fixed at that moment and never calculated again. */
 export const bookings = pgTable(
   'bookings',
@@ -38,6 +40,7 @@ export const bookings = pgTable(
     status: bookingStatus('status').notNull().default('HELD'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
 
     idempotencyKey: text('idempotency_key').notNull(),
     // Tells a real retry from a second, different request with the same key.
@@ -61,6 +64,11 @@ export const bookings = pgTable(
     check(
       'bookings_subtotal_matches',
       sql`${table.subtotalPoisha} = ${table.grossPoisha} - ${table.seatDiscountPoisha}`,
+    ),
+    // Decision D4: no unpaid booking has a payment time and no paid booking is without one.
+    check(
+      'bookings_paid_at_matches_status',
+      sql`(${table.paidAt} is not null) = (${table.status} in ('PAID', 'PARTIALLY_CANCELLED', 'CANCELLED'))`,
     ),
     check('bookings_payable_whole_bdt', sql`${table.payablePoisha} % 100 = 0`),
   ],

@@ -9,6 +9,8 @@ import {
   sections,
 } from '../../database/schema/index.js';
 import type { PricedBooking, SeatToPrice } from '../pricing/price-booking.js';
+import { changeBookingStatus } from '../bookings/booking-status.js';
+import type { SeatOwner } from './seat-availability.js';
 import { formatSeatLabel } from './seat-label.js';
 
 export type Event = typeof events.$inferSelect;
@@ -17,7 +19,7 @@ export interface SeatWithOwner extends SeatToPrice {
   label: string;
   rowId: number;
   /** The booking that owns the seat, even if its hold has already expired. */
-  owner: { bookingId: string; status: string; expiresAt: Date } | null;
+  owner: SeatOwner | null;
 }
 
 export async function findEventBySlug(
@@ -105,15 +107,12 @@ export async function endHolds(
     .orderBy(asc(bookings.id))
     .for('update');
 
-  await tx
-    .update(bookings)
-    .set({ status })
-    .where(and(inArray(bookings.id, bookingIds), eq(bookings.status, 'HELD')));
+  const endedIds = await changeBookingStatus(tx, bookingIds, { from: 'HELD', to: status, at });
 
   await tx
     .update(bookingSeats)
     .set({ releasedAt: at })
-    .where(and(inArray(bookingSeats.bookingId, bookingIds), isNull(bookingSeats.releasedAt)));
+    .where(and(inArray(bookingSeats.bookingId, endedIds), isNull(bookingSeats.releasedAt)));
 }
 
 export interface NewHold {
