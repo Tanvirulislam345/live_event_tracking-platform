@@ -1,14 +1,12 @@
 import { Global, Inject, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
+import { createDatabase } from './database.js';
 
 /** Injection token for the Drizzle database client. */
 export const DATABASE = Symbol('DATABASE');
 const POOL = Symbol('POOL');
-
-export type Database = NodePgDatabase;
 
 function createPool(env: Env): Pool {
   const pool = new Pool({ connectionString: env.DATABASE_URL });
@@ -32,7 +30,7 @@ function createPool(env: Env): Pool {
     {
       provide: DATABASE,
       inject: [POOL],
-      useFactory: (pool: Pool): Database => drizzle({ client: pool }),
+      useFactory: createDatabase,
     },
   ],
   exports: [DATABASE],

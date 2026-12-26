@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { Redis } from 'ioredis';
-import { DATABASE, type Database } from '../database/database.module.js';
+import type { Database } from '../database/database.js';
+import { DATABASE } from '../database/database.module.js';
 import { REDIS } from '../redis/redis.module.js';
 
 export type DependencyStatus = 'up' | 'down';

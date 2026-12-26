@@ -8,6 +8,7 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:worker": "node dist/worker.js",
+    "db:generate": "drizzle-kit generate",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -27,8 +28,10 @@
     "@eslint/js": "9.39.5",
     "@nestjs/cli": "12.1.0",
     "@nestjs/testing": "12.7.6",
+    "@testcontainers/postgresql": "12.2.4",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
     "eslint": "9.39.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
