@@ -1,21 +1,42 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
+import { Spinner } from './spinner';
 
-const STYLES = {
+const VARIANTS = {
   primary:
-    'bg-indigo-700 text-white hover:bg-indigo-800 disabled:bg-slate-200 disabled:text-slate-600',
-  secondary: 'border border-slate-500 bg-white text-slate-900 hover:bg-slate-100',
+    'bg-accent text-white hover:bg-accent-strong disabled:bg-taken disabled:text-muted disabled:shadow-none shadow-card',
+  secondary: 'border border-control bg-surface text-ink hover:bg-canvas',
+  ghost: 'text-ink hover:bg-canvas',
 };
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: keyof typeof STYLES;
+export type ButtonVariant = keyof typeof VARIANTS;
+
+/** The look of a button, also for a link that should look like one. */
+export function buttonStyle(variant: ButtonVariant = 'primary', className = ''): string {
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
 }
 
-export function Button({ variant = 'primary', className = '', ...props }: ButtonProps) {
+interface ButtonProps extends ComponentProps<'button'> {
+  variant?: ButtonVariant;
+  isLoading?: boolean;
+}
+
+export function Button({
+  variant,
+  className,
+  isLoading = false,
+  disabled,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <button
       type="button"
-      className={`min-h-11 rounded-lg px-4 font-semibold disabled:cursor-not-allowed ${STYLES[variant]} ${className}`}
+      className={buttonStyle(variant, className)}
+      disabled={disabled || isLoading}
       {...props}
-    />
+    >
+      {isLoading && <Spinner />}
+      {children}
+    </button>
   );
 }

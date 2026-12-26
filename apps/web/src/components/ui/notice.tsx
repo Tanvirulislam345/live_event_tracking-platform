@@ -1,26 +1,32 @@
 import type { ReactNode } from 'react';
+import { Icon, type IconName } from './icon';
 
-const STYLES = {
-  info: 'border-indigo-700 bg-indigo-50 text-indigo-950',
-  warning: 'border-amber-700 bg-amber-50 text-amber-950',
-  error: 'border-red-700 bg-red-50 text-red-950',
-};
+const TONES = {
+  info: { style: 'bg-accent-soft text-accent-strong', icon: 'info' },
+  warning: { style: 'bg-brand-soft text-ink', icon: 'clock' },
+  error: { style: 'bg-danger-soft text-danger', icon: 'alert' },
+} satisfies Record<string, { style: string; icon: IconName }>;
 
 interface NoticeProps {
-  tone: keyof typeof STYLES;
+  tone: keyof typeof TONES;
   title: string;
   children?: ReactNode;
 }
 
 /** A message that screen readers announce: errors at once, everything else when they are idle. */
 export function Notice({ tone, title, children }: NoticeProps) {
+  const { style, icon } = TONES[tone];
+
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg border-l-4 px-4 py-3 text-sm ${STYLES[tone]}`}
+      className={`flex gap-3 rounded-2xl px-4 py-3 text-sm ${style}`}
     >
-      <p className="font-semibold">{title}</p>
-      {children}
+      <Icon name={icon} />
+      <div className="min-w-0">
+        <p className="font-semibold">{title}</p>
+        {children && <div className="text-ink">{children}</div>}
+      </div>
     </div>
   );
 }
