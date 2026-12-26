@@ -7,11 +7,12 @@ x-api: &api
     context: .
     dockerfile: apps/api/Dockerfile
   image: ticketing-api
-  environment:
+  environment: &api-environment
     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     # Address inside the Docker network. It holds no password.
     REDIS_URL: redis://redis:6379
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+    JWT_SECRET: ${JWT_SECRET:?set it in .env}
   depends_on:
     db-setup:
       condition: service_completed_successfully
@@ -44,7 +45,7 @@ services:
       interval: 2s
       retries: 30
 
-  # Runs once and stops: creates the tables, then loads the venue.
+  # Runs once and stops: creates the tables, the venue and the test accounts.
   db-setup:
     <<: *api
     command:
@@ -52,7 +53,11 @@ services:
       - -c
       - |
         node dist/database/commands/migrate.js &&
-        node dist/database/commands/load-venue.js venues/dhaka-winter-concert.json
+        node dist/database/commands/load-venue.js venues/dhaka-winter-concert.json &&
+        node dist/database/commands/seed-users.js
+    environment:
+      <<: *api-environment
+      SEED_USER_PASSWORD: ${SEED_USER_PASSWORD:?set it in .env}
     # A new venue file on this computer is visible here without a rebuild.
     volumes: ['./apps/api/venues:/repo/apps/api/venues:ro']
     depends_on:

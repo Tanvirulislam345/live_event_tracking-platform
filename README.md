@@ -23,8 +23,29 @@ Seat holds, pricing, payments, live updates and reports.
 `.env` holds every sensitive value and is never committed. PostgreSQL saves its password the first
 time it starts, so changing it later also needs a new database volume.
 
-`docker compose up` also creates the tables and loads the venue from the brief. Running it again
+`docker compose up` also creates the tables, the venue from the brief and the test accounts. Running it again
 changes nothing that already exists.
+
+## Test accounts
+
+| Role            | Email                   |
+| --------------- | ----------------------- |
+| Customer        | `customer@example.com`  |
+| Second customer | `customer2@example.com` |
+| Organizer       | `organizer@example.com` |
+
+The password of all three is the `SEED_USER_PASSWORD` you set in `.env`.
+
+## Sign-in
+
+Sign-in uses a signed token (JWT) that the browser keeps in an `httpOnly` cookie for 8 hours.
+
+- **Why a JWT:** the API and the WebSocket can check it without a database query on every request.
+- **Why a cookie:** scripts in the page cannot read an `httpOnly` cookie, unlike `localStorage`.
+  `SameSite=Lax` stops other websites from sending it with a POST request.
+- **Trade-off:** one token cannot be cancelled before it expires, so its life is short. Logout deletes
+  the cookie in that browser.
+- **Default is closed:** every route needs sign-in unless it is marked `@Public()`.
 
 ## Load a different venue
 
