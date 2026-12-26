@@ -99,6 +99,21 @@ test('lets an organizer watch the map without booking', async ({ browser }) => {
   await seat(page, 'M-1').click();
   await expect(seat(page, 'M-1', 'free')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your selection' })).toBeHidden();
+
+  await expect(page.getByRole('link', { name: 'My bookings' })).toBeHidden();
+  await page.goto('/bookings');
+  await expect(page.getByText('You cannot open this page')).toBeVisible();
+});
+
+test('leads to the sign-in page when the session has ended', async ({ browser }) => {
+  const { page, context } = await openSeatMap(browser);
+  await expect(page.getByRole('button', { name: 'Hold seats' })).toBeVisible();
+
+  await context.clearCookies();
+  // The server closes the connection of an ended session. A lost network looks the same here.
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect(page).toHaveURL(/\/login\?next=/, { timeout: 10_000 });
 });
 
 test('explains an unknown event and a wrong password', async ({ browser }) => {
