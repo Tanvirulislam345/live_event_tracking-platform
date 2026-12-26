@@ -8,6 +8,7 @@ import { changeBookingStatus } from '../bookings/booking-status.js';
 import { endHolds, lockRowsOfBooking } from '../holds/holds.repository.js';
 import { findExpiredHolds, isTaken } from '../holds/seat-availability.js';
 import { joinLabels } from '../holds/seat-label.js';
+import { TicketQueue } from '../tickets/ticket.queue.js';
 import {
   findBooking,
   findPayment,
@@ -30,12 +31,14 @@ export class WebhookService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly clock: Clock,
+    private readonly ticketQueue: TicketQueue,
   ) {}
 
   /** The change and the stored event are saved together or not at all (checkpoint C3). */
   async receive(event: WebhookInput, rawBody: string): Promise<WebhookResult> {
-    return this.database.transaction(async (tx) => {
-      const outcome = await this.applyEvent(tx, event);
+    const { outcome, bookingId } = await this.database.transaction(async (tx) => {
+      const bookingId = (await findPayment(tx, event.payment_ref))?.bookingId;
+      const outcome = bookingId ? await this.applyEvent(tx, bookingId, event) : 'UNKNOWN_PAYMENT';
 
       await insertWebhookEvent(tx, {
         eventId: event.event_id,
@@ -47,18 +50,24 @@ export class WebhookService {
         outcome,
       });
 
-      return { outcome };
+      return { outcome, bookingId };
     });
+
+    // Only after the commit, so the worker always finds the booking paid.
+    if (outcome === 'CONFIRMED' && bookingId) this.ticketQueue.request(bookingId);
+
+    return { outcome };
   }
 
-  private async applyEvent(tx: Transaction, event: WebhookInput): Promise<WebhookOutcome> {
-    const known = await findPayment(tx, event.payment_ref);
-    if (!known) return 'UNKNOWN_PAYMENT';
-
+  private async applyEvent(
+    tx: Transaction,
+    bookingId: string,
+    event: WebhookInput,
+  ): Promise<WebhookOutcome> {
     // Everything that changes this booking waits here. Read again, because the wait may be long.
-    await lockRowsOfBooking(tx, known.bookingId);
+    await lockRowsOfBooking(tx, bookingId);
     const payment = await findPayment(tx, event.payment_ref);
-    const booking = await findBooking(tx, known.bookingId);
+    const booking = await findBooking(tx, bookingId);
     if (!payment || !booking) throw new Error(`Payment ${event.payment_ref} has no booking`);
 
     if (event.type === 'payment.succeeded') return this.applySuccess(tx, payment, booking, event);
