@@ -3,16 +3,17 @@ import { Spinner } from './spinner';
 
 const VARIANTS = {
   primary:
-    'bg-accent text-white hover:bg-accent-strong disabled:bg-taken disabled:text-muted disabled:shadow-none shadow-card',
-  secondary: 'border border-control bg-surface text-ink hover:bg-canvas',
-  ghost: 'text-ink hover:bg-canvas',
+    'px-5 bg-accent text-white hover:bg-accent-strong disabled:bg-taken disabled:text-muted disabled:shadow-none shadow-card',
+  secondary: 'px-5 border border-control bg-surface text-ink hover:bg-canvas',
+  danger: 'px-5 bg-danger text-white hover:bg-danger-strong disabled:bg-taken disabled:text-muted',
+  ghost: 'px-3 text-ink hover:bg-canvas',
 };
 
 export type ButtonVariant = keyof typeof VARIANTS;
 
 /** The look of a button, also for a link that should look like one. */
 export function buttonStyle(variant: ButtonVariant = 'primary', className = ''): string {
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
 }
 
 interface ButtonProps extends ComponentProps<'button'> {

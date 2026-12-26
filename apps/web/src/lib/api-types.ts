@@ -47,13 +47,60 @@ export interface Violation {
   message: string;
 }
 
+/** Fixed by the server when the seats are held. */
 export interface Price {
+  grossPoisha: number;
+  seatDiscountPoisha: number;
+  seatPromotionNames: string[];
+  subtotalPoisha: number;
+  bookingDiscountPoisha: number;
+  bookingPromotionName: string | null;
+  serviceFeePoisha: number;
+  vatPoisha: number;
   payablePoisha: number;
 }
 
-export interface Hold {
+export type BookingStatus =
+  'HELD' | 'EXPIRED' | 'RELEASED' | 'PAID' | 'PARTIALLY_CANCELLED' | 'CANCELLED';
+
+export type PaymentStatus = 'PENDING' | 'FAILED' | 'SUCCEEDED' | 'AMOUNT_MISMATCH' | 'REFUND_DUE';
+
+/** One line in the list of bookings. */
+export interface BookingSummary {
   id: string;
+  status: BookingStatus;
+  event: EventSummary;
+  payablePoisha: number;
+  seats: string[];
+}
+
+export interface BookedSeat {
+  label: string;
+  section: string;
+  netPoisha: number;
+  /** Null until the worker has created the ticket. */
+  ticketId: string | null;
+  /** Set when the customer has cancelled this seat. */
+  refund: { amountPoisha: number } | null;
+}
+
+export interface BookingDetails {
+  id: string;
+  status: BookingStatus;
+  event: EventSummary;
+  createdAt: string;
   expiresAt: string;
+  paidAt: string | null;
+  serverTime: string;
+  couponEntered: string | null;
   price: Price;
+  seats: BookedSeat[];
+  /** Every try to pay, the first one first. `problem` says why money must be checked. */
+  payments: { status: PaymentStatus; problem: string | null }[];
+}
+
+export interface RefundSummary {
+  refundBps: number;
+  refundPoisha: number;
   seats: { label: string }[];
 }

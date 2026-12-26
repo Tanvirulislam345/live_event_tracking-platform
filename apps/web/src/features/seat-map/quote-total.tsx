@@ -1,10 +1,17 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatBdt } from '@/lib/format';
+import { describeCoupon } from '@/features/bookings/describe-coupon';
 import { useQuote } from './use-quote';
 
+interface QuoteTotalProps {
+  slug: string;
+  selected: string[];
+  coupon: string | null;
+}
+
 /** The amount to pay for the chosen seats. */
-export function QuoteTotal({ slug, selected }: { slug: string; selected: string[] }) {
-  const { data, isError, isPlaceholderData } = useQuote(slug, selected);
+export function QuoteTotal({ slug, selected, coupon }: QuoteTotalProps) {
+  const { data, isError, isPlaceholderData } = useQuote(slug, selected, coupon);
 
   if (isError) return <p className="text-sm">The price did not load. You see it after holding.</p>;
 
@@ -20,6 +27,9 @@ export function QuoteTotal({ slug, selected }: { slug: string; selected: string[
         <Skeleton className="h-6 w-28 rounded-lg" />
       )}
       <p className="mt-1 text-sm text-muted">Total with fee and VAT</p>
+      {coupon && data && (
+        <p className="text-sm">{describeCoupon(coupon, data.bookingPromotionName)}</p>
+      )}
     </div>
   );
 }

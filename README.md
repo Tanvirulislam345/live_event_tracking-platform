@@ -57,6 +57,18 @@ Set `LATE_WEBHOOK_SECONDS=10` in `.env` to skip most of that wait.
 
 The worker sends the webhooks and creates the tickets, so it must be running.
 
+After pressing a button, the link on the pay page leads back to the checkout. The checkout asks the server for
+the result every 2 seconds.
+
+## Bookings
+
+- `GET /bookings` lists the 100 newest bookings of the signed-in customer. A hold that ended before the customer
+  tried to pay is left out.
+- `GET /bookings/:id` returns one booking with its price, seats, tickets, refunds and payments. It also sends the
+  time of the server, which the countdown uses. The booking of another customer answers 404.
+- `POST /bookings/:id/refund-preview` shows the refund for some seats and `POST /bookings/:id/cancellations`
+  cancels them.
+
 ## Live updates
 
 - `GET /events` lists the events and `GET /events/:slug/seat-map` returns every seat with its state and the

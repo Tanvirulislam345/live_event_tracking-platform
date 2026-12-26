@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import type { SeatMap } from '@/lib/api-types';
-import { HeldSeats } from './held-seats';
+import { countSeats } from '@/lib/format';
+import { CouponField } from './coupon-field';
 import { QuoteTotal } from './quote-total';
 import { SelectedSeats } from './selected-seats';
 import { SelectionMessages } from './selection-messages';
@@ -15,7 +16,7 @@ interface SelectionSummaryProps {
 
 /** Stays at the bottom of a phone and beside the map on a wide screen. */
 export function SelectionSummary({ event, connection, selection }: SelectionSummaryProps) {
-  const { selected, heldBooking, isHolding } = selection;
+  const { selected, coupon, isHolding } = selection;
   const hasSeats = selected.length > 0;
 
   return (
@@ -25,32 +26,27 @@ export function SelectionSummary({ event, connection, selection }: SelectionSumm
     >
       <h2 className="hidden text-xl font-bold lg:block">Your seats</h2>
       <SelectionMessages selection={selection} />
-      {heldBooking ? (
-        <HeldSeats
-          hold={heldBooking}
-          timeZone={event.timeZone}
-          onChooseMore={selection.chooseMore}
-        />
-      ) : (
+      {hasSeats && (
         <>
-          {hasSeats && <SelectedSeats selected={selected} onRemove={selection.toggle} />}
-          <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-stretch lg:gap-5">
-            {hasSeats ? (
-              <QuoteTotal slug={event.slug} selected={selected} />
-            ) : (
-              <p className="text-muted">Choose up to {event.maxSeatsPerBooking} seats</p>
-            )}
-            <Button
-              onClick={selection.hold}
-              disabled={!hasSeats || connection !== 'live'}
-              isLoading={isHolding}
-              className="shrink-0"
-            >
-              {getHoldText(selected.length, isHolding, connection)}
-            </Button>
-          </div>
+          <SelectedSeats selected={selected} onRemove={selection.toggle} />
+          <CouponField coupon={coupon} onChange={selection.changeCoupon} />
         </>
       )}
+      <div className="flex items-center justify-between gap-3 lg:flex-col lg:items-stretch lg:gap-5">
+        {hasSeats ? (
+          <QuoteTotal slug={event.slug} selected={selected} coupon={coupon} />
+        ) : (
+          <p className="text-muted">Choose up to {event.maxSeatsPerBooking} seats</p>
+        )}
+        <Button
+          onClick={selection.hold}
+          disabled={!hasSeats || connection !== 'live'}
+          isLoading={isHolding}
+          className="shrink-0"
+        >
+          {getHoldText(selected.length, isHolding, connection)}
+        </Button>
+      </div>
     </section>
   );
 }
@@ -59,5 +55,5 @@ function getHoldText(count: number, isHolding: boolean, connection: Connection):
   if (connection !== 'live') return 'Connecting…';
   if (isHolding) return 'Holding…';
   if (count === 0) return 'Hold seats';
-  return `Hold ${count} ${count === 1 ? 'seat' : 'seats'}`;
+  return `Hold ${countSeats(count)}`;
 }
