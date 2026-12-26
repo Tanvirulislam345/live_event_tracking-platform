@@ -68,7 +68,9 @@ export async function hold(
 
 /** Empties the venue. Tests use it between two scenarios. */
 export async function removeBookings({ database }: TestApp): Promise<void> {
-  await database.execute(sql`truncate tickets, webhook_events, payments, booking_seats, bookings`);
+  await database.execute(
+    sql`truncate refunds, tickets, webhook_events, payments, booking_seats, bookings`,
+  );
 }
 
 /** The names of the seats that have an owner right now. */
