@@ -1,0 +1,23 @@
+{
+  "name": "live-event-ticketing",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w api",
+    "dev:worker": "npm run dev:worker -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test -w api",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
