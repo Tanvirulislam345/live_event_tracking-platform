@@ -53,7 +53,7 @@ describe('fake gateway', () => {
     api.request(payPagePath, { method: 'POST', body: new URLSearchParams({ action }) });
 
   it('shows the amount and four buttons without sign-in', async () => {
-    const { payment } = await holdAndStart();
+    const { booking, payment } = await holdAndStart();
     const response = await api.request(payment.payPagePath);
     const html = await response.text();
 
@@ -61,6 +61,7 @@ describe('fake gateway', () => {
     expect(html).toContain('Pay 7,508 BDT');
     expect(html.match(/<button name="action"/g)).toHaveLength(4);
     expect(html).toContain('after 9 minutes');
+    expect(html).toContain(`href="http://localhost:3000/checkout/${booking.id}"`);
   });
 
   it('refuses an unknown payment and an unknown button', async () => {

@@ -3,9 +3,14 @@ import { PAY_ACTIONS } from './pay-actions.js';
 export interface GatewayPayment {
   reference: string;
   amountBdt: number;
+  /** Where the customer waits for the result. */
+  checkoutUrl: string;
 }
 
-export function renderPayPage({ reference, amountBdt }: GatewayPayment, lateSeconds: number) {
+export function renderPayPage(
+  { reference, amountBdt, checkoutUrl }: GatewayPayment,
+  lateSeconds: number,
+) {
   const buttons = Object.entries(PAY_ACTIONS).map(([action, { label, isLate }]) => {
     const text = isLate ? `${label} ${formatDuration(lateSeconds)}` : label;
     return `<button name="action" value="${action}">${text}</button>`;
@@ -16,14 +21,15 @@ export function renderPayPage({ reference, amountBdt }: GatewayPayment, lateSeco
     <p>Payment <code>${reference}</code></p>
     <p>This is a test gateway. No real money moves. Choose what should happen:</p>
     <form method="post">${buttons.join('')}</form>
+    <p><a href="${checkoutUrl}">Go back without paying</a></p>
   `);
 }
 
-export function renderSentPage(shopUrl: string) {
+export function renderSentPage({ checkoutUrl }: GatewayPayment) {
   return renderPage(`
     <h1>Thank you</h1>
     <p>The shop gets the result from the gateway. You can go back now.</p>
-    <p><a href="${shopUrl}">Back to the shop</a></p>
+    <p><a href="${checkoutUrl}">Back to your booking</a></p>
   `);
 }
 

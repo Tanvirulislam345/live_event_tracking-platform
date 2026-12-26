@@ -21,22 +21,31 @@ export class FakeGatewayService {
 
   async getPayment(reference: string): Promise<GatewayPayment> {
     const [payment] = await this.database
-      .select({ reference: payments.reference, payablePoisha: bookings.payablePoisha })
+      .select({
+        reference: payments.reference,
+        bookingId: bookings.id,
+        payablePoisha: bookings.payablePoisha,
+      })
       .from(payments)
       .innerJoin(bookings, eq(bookings.id, payments.bookingId))
       .where(eq(payments.reference, reference));
 
     if (!payment) throw new NotFoundException('Payment not found');
-    return { reference: payment.reference, amountBdt: payment.payablePoisha / 100 };
+    return {
+      reference: payment.reference,
+      amountBdt: payment.payablePoisha / 100,
+      checkoutUrl: `${this.env.WEB_ORIGIN}/checkout/${payment.bookingId}`,
+    };
   }
 
-  async pay(reference: string, action: PayAction): Promise<void> {
-    const { amountBdt } = await this.getPayment(reference);
+  async pay(reference: string, action: PayAction): Promise<GatewayPayment> {
+    const payment = await this.getPayment(reference);
     const { type, deliveries, isLate } = PAY_ACTIONS[action];
 
     await this.webhooks.send(
-      { event_id: `evt_${randomUUID()}`, type, payment_ref: reference, amount: amountBdt },
+      { event_id: `evt_${randomUUID()}`, type, payment_ref: reference, amount: payment.amountBdt },
       { deliveries, delayMs: isLate ? this.env.LATE_WEBHOOK_SECONDS * 1000 : 0 },
     );
+    return payment;
   }
 }

@@ -30,7 +30,6 @@ export class FakeGatewayController {
     @Param('reference') reference: string,
     @Body({ schema: payFormSchema }) { action }: PayForm,
   ): Promise<string> {
-    await this.gateway.pay(reference, action);
-    return renderSentPage(this.env.WEB_ORIGIN);
+    return renderSentPage(await this.gateway.pay(reference, action));
   }
 }
