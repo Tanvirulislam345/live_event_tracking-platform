@@ -9,7 +9,10 @@ export const DATABASE = Symbol('DATABASE');
 const POOL = Symbol('POOL');
 
 function createPool(env: Env): Pool {
-  const pool = new Pool({ connectionString: env.DATABASE_URL });
+  const pool = new Pool({
+    connectionString: env.DATABASE_URL,
+    max: env.DATABASE_POOL_SIZE,
+  });
   const logger = new Logger('Database');
 
   // Without this listener, a lost idle connection would stop the whole process.

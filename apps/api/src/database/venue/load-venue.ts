@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { toBasisPoints, toPoisha } from '../../common/units.js';
-import type { Database } from '../database.js';
+import type { Database, Transaction } from '../database.js';
 import {
   events,
   promotions,
@@ -12,8 +12,6 @@ import {
   users,
 } from '../schema/index.js';
 import type { VenueFile } from './venue-file.js';
-
-type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 export type LoadVenueResult = 'created' | 'already-exists';
 

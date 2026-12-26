@@ -15,6 +15,13 @@
       "when": 1798306067995,
       "tag": "0001_add_user_passwords",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798309118937,
+      "tag": "0002_create_bookings",
+      "breakpoints": true
     }
   ]
 }
