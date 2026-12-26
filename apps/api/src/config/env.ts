@@ -5,6 +5,7 @@ const envSchema = z.object({
   REDIS_URL: z.url(),
   API_PORT: z.coerce.number().int().positive().default(4000),
   WEB_ORIGIN: z.url(),
+  JWT_SECRET: z.string().min(32),
 });
 
 export type Env = z.infer<typeof envSchema>;
