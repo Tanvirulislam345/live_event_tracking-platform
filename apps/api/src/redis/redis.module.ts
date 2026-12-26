@@ -7,8 +7,8 @@ import type { Env } from '../config/env.js';
 export const REDIS = Symbol('REDIS');
 
 function createRedis(env: Env): Redis {
-  // Fail a command after one retry instead of making the caller wait for Redis to return.
-  const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1 });
+  // Fail a command quickly instead of making the caller wait for Redis to return.
+  const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, commandTimeout: 500 });
   const logger = new Logger('Redis');
 
   // ioredis reconnects by itself. This only logs the problem.
