@@ -14,7 +14,9 @@ test('TC-21 updates the other browser within 1 second and catches up after 30 se
 
   await ben.context.setOffline(true);
   await expect(ben.page.getByText('Reconnecting…')).toBeVisible();
+  await anna.page.goBack();
   await holdSeats(anna.page, ['G-3', 'G-4']);
+  await anna.page.goBack();
   await holdSeats(anna.page, ['G-5', 'G-6']);
   await ben.page.waitForTimeout(30_000);
   await expect(seat(ben.page, 'G-3', 'free')).toBeVisible();
@@ -25,6 +27,7 @@ test('TC-21 updates the other browser within 1 second and catches up after 30 se
   await expect(ben.page.getByText('Reconnecting…')).toBeHidden();
 
   // Live again, not only loaded once.
+  await anna.page.goBack();
   await holdSeats(anna.page, ['G-7', 'G-8']);
   await expect(seat(ben.page, 'G-7', 'held')).toBeVisible({ timeout: 1_000 });
   expect(pageLoads).toBe(0);

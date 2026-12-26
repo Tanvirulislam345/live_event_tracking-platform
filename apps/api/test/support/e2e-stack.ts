@@ -28,6 +28,8 @@ const env = {
   PAYMENT_WEBHOOK_SECRET: 'another-test-secret-with-32-characters',
   PAYMENT_WEBHOOK_URL: `http://localhost:${process.env.API_PORT}/webhooks/payment`,
   HOLDS_PER_MINUTE: '1000',
+  // Longer than the 1-minute hold of the theatre, so a payment can arrive too late.
+  LATE_WEBHOOK_SECONDS: '65',
 };
 const options = { cwd: API_FOLDER, env, stdio: 'inherit' } as const;
 
@@ -35,20 +37,22 @@ function runCommand(name: string, ...args: string[]) {
   execFileSync('node', [`dist/database/commands/${name}.js`, ...args], options);
 }
 
-/** The venue of the brief, moved to the future so the tests also work after 15 January 2027. */
-async function createVenueFile(): Promise<string> {
-  const source = await readFile(path.join(API_FOLDER, 'venues/dhaka-winter-concert.json'), 'utf8');
+/** Loads a venue that starts in the future, so the tests also work after the dates in its file. */
+async function loadVenue(name: string, change: object = {}) {
+  const source = await readFile(path.join(API_FOLDER, `venues/${name}.json`), 'utf8');
   const startsAt = new Date(Date.now() + DAYS_UNTIL_EVENT * 24 * 60 * 60 * 1000).toISOString();
   const file = path.join(await mkdtemp(path.join(tmpdir(), 'e2e-venue-')), 'venue.json');
 
-  await writeFile(file, JSON.stringify({ ...(JSON.parse(source) as object), startsAt }));
-  return file;
+  await writeFile(file, JSON.stringify({ ...(JSON.parse(source) as object), startsAt, ...change }));
+  runCommand('load-venue', file);
+  await rm(path.dirname(file), { recursive: true });
 }
 
 runCommand('migrate');
-const venueFile = await createVenueFile();
-runCommand('load-venue', venueFile);
-await rm(path.dirname(venueFile), { recursive: true });
+await loadVenue('dhaka-winter-concert');
+await loadVenue('chattogram-theatre-night', {
+  limits: { maxSeatsPerBooking: 4, holdMinutes: 1 },
+});
 runCommand('seed-users');
 
 const servers = ['dist/main.js', 'dist/worker.js'].map((file) => spawn('node', [file], options));

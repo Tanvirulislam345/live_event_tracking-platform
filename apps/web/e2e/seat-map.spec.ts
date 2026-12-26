@@ -43,7 +43,10 @@ test('holds the seats once when the answer of the server is lost', async ({ brow
   await expect(seat(page, 'E-1', 'selected')).toBeVisible();
 
   await page.getByRole('button', { name: 'Hold 2 seats' }).click();
-  await expect(page.getByText('E-1 and E-2 held for you')).toBeVisible();
+  await page.waitForURL(/\/checkout\//);
+  await expect(page.getByRole('list', { name: 'Seats', exact: true })).toHaveText(
+    'E-1 GOLDE-2 GOLD',
+  );
 });
 
 test('works with the keyboard only', async ({ browser }) => {
@@ -66,9 +69,13 @@ test('works with the keyboard only', async ({ browser }) => {
   await expect(page.getByRole('button', { name: 'Remove F-1' })).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Add a coupon code' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Hold 2 seats' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('F-1 and F-2 held for you')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Seats', exact: true })).toHaveText(
+    'F-1 GOLDF-2 GOLD',
+  );
 });
 
 test('fits a phone that is 360 px wide', async ({ browser }) => {
