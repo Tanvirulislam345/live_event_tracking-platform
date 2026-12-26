@@ -9,6 +9,11 @@ import type { SessionUser } from './session-user.js';
 export const SESSION_COOKIE = 'session';
 export const SESSION_HOURS = 8;
 
+export interface Session {
+  user: SessionUser;
+  expiresAt: Date;
+}
+
 /** Creates and reads the sign-in token. REST and WebSocket both use it. */
 @Injectable()
 export class SessionService {
@@ -31,13 +36,13 @@ export class SessionService {
   }
 
   /** Returns null when the cookie is missing, changed or expired. */
-  async readUser(cookieHeader: string | undefined): Promise<SessionUser | null> {
+  async readSession(cookieHeader: string | undefined): Promise<Session | null> {
     const token = parseCookie(cookieHeader ?? '')[SESSION_COOKIE];
     if (!token) return null;
 
     try {
-      const { id, role } = await this.jwt.verifyAsync<SessionUser>(token);
-      return { id, role };
+      const { id, role, exp } = await this.jwt.verifyAsync<SessionUser & { exp: number }>(token);
+      return { user: { id, role }, expiresAt: new Date(exp * 1000) };
     } catch {
       return null;
     }

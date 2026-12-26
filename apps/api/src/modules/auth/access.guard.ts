@@ -49,8 +49,10 @@ export class AccessGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const user = await this.sessions.readUser(request.headers.cookie);
-    if (user) request.user = user;
-    return user;
+    const session = await this.sessions.readSession(request.headers.cookie);
+    if (!session) return null;
+
+    request.user = session.user;
+    return session.user;
   }
 }

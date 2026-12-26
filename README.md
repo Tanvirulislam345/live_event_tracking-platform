@@ -77,6 +77,7 @@ the result every 2 seconds.
   and then loads the seat map.
 - `seats-changed` carries the changed seats and the new version. `seat-map-version` repeats the current version
   every 5 seconds. Decision D6 explains how a browser uses it to notice a missed message.
+- The connection ends when the sign-in expires. An organizer can watch only their own events.
 - Changes travel from the API and the worker through Redis to every API server. If Redis is down, seats can
   still be sold and the maps correct themselves within 5 seconds.
 - The worker ends expired holds every second, so open maps show the seats as free. Selling does not wait for it.

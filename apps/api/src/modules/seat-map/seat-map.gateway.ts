@@ -5,6 +5,7 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  type OnGatewayConnection,
   type OnGatewayInit,
 } from '@nestjs/websockets';
 import type { Redis } from 'ioredis';
@@ -13,8 +14,7 @@ import { repeat } from '../../common/repeat.js';
 import type { Database } from '../../database/database.js';
 import { DATABASE } from '../../database/database.module.js';
 import { REDIS } from '../../redis/redis.module.js';
-import type { SessionUser } from '../auth/session-user.js';
-import { SessionService } from '../auth/session.service.js';
+import { SessionService, type Session } from '../auth/session.service.js';
 import type { SeatChange } from './record-seat-change.js';
 import { getSeatChannel } from './seat-map.publisher.js';
 import { readVersions } from './seat-map.repository.js';
@@ -34,12 +34,8 @@ export interface WatchResult {
   error: string | null;
 }
 
-interface SocketData {
-  user: SessionUser;
-}
-
-type SeatMapServer = Server<DefaultEventsMap, SeatMapEvents, DefaultEventsMap, SocketData>;
-type SeatMapSocket = Socket<DefaultEventsMap, SeatMapEvents, DefaultEventsMap, SocketData>;
+type SeatMapServer = Server<DefaultEventsMap, SeatMapEvents, DefaultEventsMap, Session>;
+type SeatMapSocket = Socket<DefaultEventsMap, SeatMapEvents, DefaultEventsMap, Session>;
 
 /**
  * Sends seat changes to the browsers connected to this API server. It only reads: seats are held
@@ -52,7 +48,9 @@ type SeatMapSocket = Socket<DefaultEventsMap, SeatMapEvents, DefaultEventsMap, S
   pingInterval: 5_000,
   pingTimeout: 5_000,
 })
-export class SeatMapGateway implements OnGatewayInit, BeforeApplicationShutdown {
+export class SeatMapGateway
+  implements OnGatewayInit, OnGatewayConnection, BeforeApplicationShutdown
+{
   @WebSocketServer()
   private readonly server!: SeatMapServer;
 
@@ -70,15 +68,23 @@ export class SeatMapGateway implements OnGatewayInit, BeforeApplicationShutdown 
   afterInit(server: SeatMapServer): void {
     // Runs once per connection, before the browser can send anything.
     server.use((socket, next) => {
-      void this.sessions.readUser(socket.handshake.headers.cookie).then((user) => {
-        if (!user) return next(new Error('Please sign in'));
-        socket.data.user = user;
+      void this.sessions.readSession(socket.handshake.headers.cookie).then((session) => {
+        if (!session) return next(new Error('Please sign in'));
+        socket.data = session;
         next();
       });
     });
 
     this.listenForChanges();
     this.stopVersionCheck = repeat(() => this.sendVersions(), VERSION_CHECK_MS, this.logger);
+  }
+
+  /** REST checks the cookie on every request. An open connection must end together with it. */
+  handleConnection(socket: SeatMapSocket): void {
+    // The real time and not our Clock, because the token is also checked against the real time.
+    const msLeft = socket.data.expiresAt.getTime() - Date.now();
+    const timer = setTimeout(() => socket.disconnect(true), msLeft);
+    socket.once('disconnect', () => clearTimeout(timer));
   }
 
   /**
