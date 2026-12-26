@@ -47,6 +47,14 @@ Sign-in uses a signed token (JWT) that the browser keeps in an `httpOnly` cookie
   the cookie in that browser.
 - **Default is closed:** every route needs sign-in unless it is marked `@Public()`.
 
+## Test payments
+
+`POST /holds/:id/payments` returns the address of a pay page on the API server. It is a fake gateway and
+moves no real money. Its four buttons succeed, fail, send the webhook twice or send it after 9 minutes.
+Set `LATE_WEBHOOK_SECONDS=10` in `.env` to skip most of that wait.
+
+The worker sends the webhooks and creates the tickets, so it must be running.
+
 ## Load a different venue
 
 Put a JSON file in `apps/api/venues/` (copy an existing one as a start), then:

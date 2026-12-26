@@ -27,6 +27,8 @@ export async function createTestApp(options: { controllers?: Type[]; env?: Parti
     WEB_ORIGIN: 'http://localhost:3000',
     JWT_SECRET: 'a-test-secret-with-at-least-32-characters',
     PAYMENT_WEBHOOK_SECRET: 'whsec_fullstack_test',
+    PAYMENT_WEBHOOK_URL: 'http://127.0.0.1:1/not-used-by-the-api',
+    LATE_WEBHOOK_SECONDS: 540,
     HOLDS_PER_MINUTE: 1_000,
     ...options.env,
   };
@@ -47,8 +49,8 @@ export async function createTestApp(options: { controllers?: Type[]; env?: Parti
   await app.listen(0);
 
   const { port } = (app.getHttpServer() as Server).address() as AddressInfo;
-  const request = (path: string, init?: RequestInit) =>
-    fetch(`http://127.0.0.1:${port}${path}`, init);
+  const url = `http://127.0.0.1:${port}`;
+  const request = (path: string, init?: RequestInit) => fetch(`${url}${path}`, init);
 
   const login = (email: string, password = PASSWORD) =>
     request('/auth/login', {
@@ -68,7 +70,7 @@ export async function createTestApp(options: { controllers?: Type[]; env?: Parti
     await testDatabase.close();
   }
 
-  return { app, clock, database: testDatabase.database, request, login, signIn, close };
+  return { app, url, clock, database: testDatabase.database, request, login, signIn, close };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;

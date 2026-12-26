@@ -9,6 +9,8 @@ import { findBooking, findPendingPayment, insertPayment } from './payments.repos
 export interface StartedPayment {
   reference: string;
   amountPoisha: number;
+  /** Address of the pay page on the API server. */
+  payPagePath: string;
 }
 
 @Injectable()
@@ -37,7 +39,11 @@ export class PaymentsService {
         (await findPendingPayment(tx, bookingId)) ??
         (await insertPayment(tx, { bookingId, reference: `PAY-${randomUUID()}`, createdAt: at }));
 
-      return { reference: payment.reference, amountPoisha: booking.payablePoisha };
+      return {
+        reference: payment.reference,
+        amountPoisha: booking.payablePoisha,
+        payPagePath: `/fake-gateway/${payment.reference}`,
+      };
     });
   }
 }

@@ -4,6 +4,7 @@ import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { FakeGatewayModule } from './modules/fake-gateway/fake-gateway.module.js';
 import { HoldsModule } from './modules/holds/holds.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { RedisModule } from './redis/redis.module.js';
@@ -19,6 +20,7 @@ import { RedisModule } from './redis/redis.module.js';
     AuthModule,
     HoldsModule,
     PaymentsModule,
+    FakeGatewayModule,
   ],
 })
 export class AppModule {}

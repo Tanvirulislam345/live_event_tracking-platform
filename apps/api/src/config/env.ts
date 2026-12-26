@@ -8,6 +8,10 @@ const envSchema = z.object({
   WEB_ORIGIN: z.url(),
   JWT_SECRET: z.string().min(32),
   PAYMENT_WEBHOOK_SECRET: z.string().min(32),
+  // Where the fake gateway sends its webhooks.
+  PAYMENT_WEBHOOK_URL: z.url().default('http://localhost:4000/webhooks/payment'),
+  // The wait of the "late webhook" button. Appendix C asks for 9 minutes.
+  LATE_WEBHOOK_SECONDS: z.coerce.number().int().positive().default(540),
   HOLDS_PER_MINUTE: z.coerce.number().int().positive().default(10),
 });
 

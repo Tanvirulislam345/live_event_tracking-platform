@@ -14,6 +14,9 @@ x-api: &api
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
     JWT_SECRET: ${JWT_SECRET:?set it in .env}
     PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?set it in .env}
+    # The worker calls the API by its name inside the Docker network.
+    PAYMENT_WEBHOOK_URL: http://api:4000/webhooks/payment
+    LATE_WEBHOOK_SECONDS: ${LATE_WEBHOOK_SECONDS:-540}
     HOLDS_PER_MINUTE: ${HOLDS_PER_MINUTE:-10}
   depends_on:
     db-setup:
