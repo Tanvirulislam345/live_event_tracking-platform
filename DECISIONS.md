@@ -28,3 +28,25 @@ one. I look at the gap and not at the whole event, because the gap is inside the
 locked. The downside is that a customer can split a pair while other places are still free, which I
 accept because it costs at most one seat. TC-02 and TC-03 still block since their free gaps have 8 and
 12 seats.
+
+## Part B: pricing and refunds
+
+### C2. Why is money in a float risky? How are the fee and the VAT in TC-11 rounded?
+
+A float cannot store most decimal numbers exactly. In JavaScript `1.005 * 100` gives
+`100.49999999999999`, so rounding it gives 100 when the right answer is 101. One poisha is enough to
+break the rule that the net prices add up to the subtotal minus the discount. It also makes the
+webhook amount differ from the payable when the error falls next to a rounding limit. I store money
+as whole poisha and percentages as whole basis points, so 2.5% is 250.
+
+TC-11 by hand, starting from the subtotal of 4,488.00 and the group discount of 359.04:
+
+| Step                 | Calculation                | Exact    | Rounded  |
+| -------------------- | -------------------------- | -------- | -------- |
+| After the discount   | 4,488.00 - 359.04          | 4,128.96 | 4,128.96 |
+| Service fee          | 2.5% of 4,128.96           | 103.224  | 103.22   |
+| VAT                  | 5% of (4,128.96 + 103.22)  | 211.609  | 211.61   |
+| Total                | 4,128.96 + 103.22 + 211.61 | 4,443.79 | 4,443.79 |
+| Payable in whole BDT | 4,443.79 rounded half up   | 4,443.79 | 4,444    |
+
+The fee is between the limits of 40 and 150 BDT, so the limits do not change it.
