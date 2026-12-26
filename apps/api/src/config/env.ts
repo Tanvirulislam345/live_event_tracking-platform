@@ -2,10 +2,12 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   DATABASE_URL: z.url(),
+  DATABASE_POOL_SIZE: z.coerce.number().int().positive().default(10),
   REDIS_URL: z.url(),
   API_PORT: z.coerce.number().int().positive().default(4000),
   WEB_ORIGIN: z.url(),
   JWT_SECRET: z.string().min(32),
+  HOLDS_PER_MINUTE: z.coerce.number().int().positive().default(10),
 });
 
 export type Env = z.infer<typeof envSchema>;

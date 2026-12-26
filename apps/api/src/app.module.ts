@@ -4,10 +4,19 @@ import { ConfigModule } from './config/config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { HoldsModule } from './modules/holds/holds.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
 /** Everything the HTTP API needs. */
 @Module({
-  imports: [ConfigModule, ClockModule, DatabaseModule, RedisModule, HealthModule, AuthModule],
+  imports: [
+    ConfigModule,
+    ClockModule,
+    DatabaseModule,
+    RedisModule,
+    HealthModule,
+    AuthModule,
+    HoldsModule,
+  ],
 })
 export class AppModule {}

@@ -1,3 +1,5 @@
+import { joinLabels } from './seat-label.js';
+
 export interface RowSeat {
   id: number;
   label: string;
@@ -6,7 +8,7 @@ export interface RowSeat {
 }
 
 export interface Violation {
-  rule: 'MAX_SEATS' | 'LONELY_SEAT';
+  rule: 'SEAT_TAKEN' | 'EVENT_STARTED' | 'MAX_SEATS' | 'LONELY_SEAT';
   seats: string[];
   message: string;
 }
@@ -85,9 +87,4 @@ function getGapSize(free: boolean[], index: number): number {
   while (free[end + 1]) end++;
 
   return end - start + 1;
-}
-
-/** ["D-1", "D-4"] becomes "D-1 and D-4". */
-function joinLabels(labels: string[]): string {
-  return new Intl.ListFormat('en-GB').format(labels);
 }
