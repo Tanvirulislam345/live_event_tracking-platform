@@ -1,0 +1,25 @@
+{
+  "slug": "chattogram-theatre-night",
+  "name": "Chattogram Theatre Night",
+  "startsAt": "2027-02-20T18:30:00+06:00",
+  "timeZone": "Asia/Dhaka",
+  "organizer": { "name": "Theatre Organizer", "email": "theatre@example.com" },
+  "limits": { "maxSeatsPerBooking": 4, "holdMinutes": 10 },
+  "serviceFee": { "percent": 3, "minBdt": 20, "maxBdt": 100 },
+  "vatPercent": 7.5,
+  "sections": [
+    { "name": "BALCONY", "rows": ["AA", "BB"], "seatsPerRow": 8, "priceBdt": 999.5 },
+    { "name": "STALLS", "rows": ["1", "2", "3"], "seatsPerRow": 9, "priceBdt": 600 }
+  ],
+  "promotions": [
+    { "scope": "BOOKING", "name": "Family", "percent": 10, "minSeats": 3 },
+    {
+      "scope": "SEAT",
+      "name": "Opening offer",
+      "percent": 20,
+      "endsAt": "2027-02-01T00:00:00+06:00",
+      "sections": ["STALLS"]
+    }
+  ],
+  "refundTiers": [{ "minHoursBefore": 48, "percent": 75 }]
+}
