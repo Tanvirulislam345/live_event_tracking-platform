@@ -45,7 +45,13 @@ type SeatMapSocket = Socket<DefaultEventsMap, SeatMapEvents, DefaultEventsMap, S
  * Sends seat changes to the browsers connected to this API server. It only reads: seats are held
  * and sold through REST. Without long polling, a browser may reconnect to any API server.
  */
-@WebSocketGateway({ transports: ['websocket'], serveClient: false })
+@WebSocketGateway({
+  transports: ['websocket'],
+  serveClient: false,
+  // Both sides notice within 10 seconds that a connection is dead. The default is 45.
+  pingInterval: 5_000,
+  pingTimeout: 5_000,
+})
 export class SeatMapGateway implements OnGatewayInit, BeforeApplicationShutdown {
   @WebSocketServer()
   private readonly server!: SeatMapServer;
