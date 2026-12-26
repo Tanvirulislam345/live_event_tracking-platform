@@ -19,10 +19,11 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   return body as T;
 }
 
-export function apiPost<T>(path: string, body: object, headers?: HeadersInit): Promise<T> {
+export function apiPost<T>(path: string, body: object, init?: RequestInit): Promise<T> {
   return apiFetch<T>(path, {
+    ...init,
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', ...init?.headers },
     body: JSON.stringify(body),
   });
 }
@@ -35,7 +36,7 @@ export function hasStatus(error: unknown, status: number): boolean {
 export function getErrorMessage(error: unknown): string {
   return error instanceof ApiError
     ? error.message
-    : 'The server cannot be reached. Check your connection and try again.';
+    : 'Something went wrong. Check your connection and try again.';
 }
 
 function readMessage(body: unknown): string | null {

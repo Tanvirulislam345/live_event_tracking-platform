@@ -1,19 +1,19 @@
-import { useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import type { Section } from '@/lib/api-types';
-import { formatBdt } from '@/lib/format';
 import { findNextSeat } from './grid-navigation';
-import { SeatButton } from './seat-button';
+import { SeatSection } from './seat-section';
 
 interface SeatGridProps {
   sections: Section[];
-  /** The only section shown on a phone. A wide screen shows all of them. */
   activeSection: Section;
   selected: string[];
   markedSeats: string[];
-  onToggle: (label: string) => void;
+  /** Missing for someone who may only watch. */
+  onToggle?: (label: string) => void;
   onSectionFocus: (name: string) => void;
 }
 
+/** All seats as one grid. It handles clicks and arrow keys for every seat inside. */
 export function SeatGrid({
   sections,
   activeSection,
@@ -22,12 +22,16 @@ export function SeatGrid({
   onToggle,
   onSectionFocus,
 }: SeatGridProps) {
-  const [focusedSeat, setFocusedSeat] = useState<string | null>(null);
+  const [focusedSeat, setFocusedSeat] = useState<string>();
 
   // Tab returns to the last seat, unless a phone shows another section now.
   const activeSeats = activeSection.rows.flatMap(({ seats }) => seats);
   const tabStop =
     activeSeats.find(({ label }) => label === focusedSeat)?.label ?? activeSeats[0]?.label;
+
+  function handleFocus(event: FocusEvent<HTMLDivElement>) {
+    setFocusedSeat(event.target.dataset.seat);
+  }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const seat = findNextSeat(event.currentTarget, event.target as HTMLElement, event.key);
@@ -39,60 +43,28 @@ export function SeatGrid({
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
     const seat = (event.target as HTMLElement).closest<HTMLElement>('[data-seat]');
-    if (seat?.dataset.seat && seat.ariaDisabled !== 'true') onToggle(seat.dataset.seat);
+    if (seat?.dataset.seat && seat.ariaDisabled !== 'true') onToggle?.(seat.dataset.seat);
   }
 
   return (
     <div
       role="grid"
       aria-label="Seats"
+      onFocus={handleFocus}
       onKeyDown={handleKeyDown}
       onClick={handleClick}
-      onFocus={(event) => setFocusedSeat(event.target.dataset.seat ?? null)}
-      className="space-y-6"
+      className="space-y-7"
     >
       {sections.map((section) => (
-        <div
+        <SeatSection
           key={section.name}
-          role="rowgroup"
-          onFocus={() => onSectionFocus(section.name)}
-          aria-label={section.name}
-          className={section === activeSection ? '' : 'hidden lg:block'}
-        >
-          <p className="mb-2 hidden font-semibold lg:block" aria-hidden>
-            {section.name} · {formatBdt(section.pricePoisha)}
-          </p>
-          {/* A row does not fit on a phone. The whole section scrolls sideways, never the page. */}
-          <div
-            // Chrome makes a scroll area its own Tab stop, but here the seats already are one.
-            tabIndex={-1}
-            className="-mx-4 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-1"
-          >
-            <div className="w-max space-y-2">
-              {section.rows.map((row) => (
-                <div key={row.label} role="row" className="flex items-center gap-1.5">
-                  <span
-                    role="rowheader"
-                    className="sticky left-0 z-10 flex h-11 w-8 shrink-0 items-center justify-center rounded bg-slate-50 font-bold"
-                  >
-                    {row.label}
-                  </span>
-                  {row.seats.map((seat) => (
-                    <span key={seat.label} role="gridcell">
-                      <SeatButton
-                        seat={seat}
-                        pricePoisha={section.pricePoisha}
-                        isSelected={selected.includes(seat.label)}
-                        isMarked={markedSeats.includes(seat.label)}
-                        isTabStop={seat.label === tabStop}
-                      />
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+          section={section}
+          isActive={section === activeSection}
+          selected={selected}
+          markedSeats={markedSeats}
+          tabStop={tabStop}
+          onFocus={onSectionFocus}
+        />
       ))}
     </div>
   );

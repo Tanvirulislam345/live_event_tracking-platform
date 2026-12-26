@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Section } from '@/lib/api-types';
 import { formatBdt } from '@/lib/format';
 
@@ -8,7 +9,11 @@ interface SectionFilterProps {
 }
 
 /** Price first: a customer on a phone picks a price and then sees only those seats. */
-export function SectionFilter({ sections, activeSection, onChoose }: SectionFilterProps) {
+export const SectionFilter = memo(function SectionFilter({
+  sections,
+  activeSection,
+  onChoose,
+}: SectionFilterProps) {
   return (
     <div
       role="group"
@@ -24,23 +29,21 @@ export function SectionFilter({ sections, activeSection, onChoose }: SectionFilt
             type="button"
             aria-pressed={isActive}
             onClick={() => onChoose(section.name)}
-            className={`min-w-25 flex-1 rounded-lg border-2 px-2 py-2 text-left ${
-              isActive ? 'border-indigo-700 bg-indigo-50' : 'border-slate-300 bg-white'
+            className={`min-w-25 flex-1 rounded-2xl border-2 px-3 py-2.5 text-left transition-colors ${
+              isActive ? 'border-ink bg-brand' : 'border-line bg-surface'
             }`}
           >
-            <span className={`block text-sm ${isActive ? 'font-bold underline' : 'font-medium'}`}>
-              {section.name}
-            </span>
-            <span className="block font-bold whitespace-nowrap">
+            <span className="block text-sm font-medium">{section.name}</span>
+            <span className="block text-lg leading-tight font-bold whitespace-nowrap">
               {formatBdt(section.pricePoisha)}
             </span>
-            <span className="block text-xs text-slate-700">{countFreeSeats(section)} free</span>
+            <span className="block text-sm">{countFreeSeats(section)} free</span>
           </button>
         );
       })}
     </div>
   );
-}
+});
 
 function countFreeSeats({ rows }: Section): number {
   return rows.flatMap(({ seats }) => seats).filter(({ state }) => state === 'free').length;

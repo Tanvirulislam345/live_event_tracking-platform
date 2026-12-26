@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ApiError, apiPost } from '@/lib/api-client';
 import type { Hold, SeatMap, Violation } from '@/lib/api-types';
 
@@ -23,7 +23,7 @@ export function useSeatSelection(map: SeatMap) {
       apiPost<Hold>(
         '/holds',
         { eventSlug: map.event.slug, seats: labels },
-        { 'Idempotency-Key': idempotencyKey },
+        { headers: { 'Idempotency-Key': idempotencyKey } },
       ),
     onSuccess: () => {
       setSelection(createSelection([]));
@@ -45,29 +45,26 @@ export function useSeatSelection(map: SeatMap) {
     setLostSeats((earlier) => [...new Set([...earlier, ...lost])]);
   }
 
-  function toggle(label: string) {
-    const isSelected = selection.labels.includes(label);
-    setSelection(
-      createSelection(
-        isSelected
-          ? selection.labels.filter((other) => other !== label)
-          : [...selection.labels, label],
-      ),
-    );
-    setLostSeats([]);
-    hold.reset();
-  }
+  const { reset } = hold;
+  // Stays the same function, so choosing one seat does not draw all the others again.
+  const toggle = useCallback(
+    (label: string) => {
+      setSelection(({ labels }) =>
+        createSelection(
+          labels.includes(label) ? labels.filter((other) => other !== label) : [...labels, label],
+        ),
+      );
+      setLostSeats([]);
+      reset();
+    },
+    [reset],
+  );
 
+  const freeSeats = useMemo(() => new Set(findFreeSeats(map)), [map]);
   // Without an answer from the server, the seats may be held by this customer.
   const isAnswerMissing = hold.isError && !(hold.error instanceof ApiError);
 
   if (!hold.isPending && !isAnswerMissing) {
-    const freeSeats = new Set(
-      map.sections
-        .flatMap(({ rows }) => rows.flatMap(({ seats }) => seats))
-        .filter(({ state }) => state === 'free')
-        .map(({ label }) => label),
-    );
     // A new map arrived. React repeats this render at once with the smaller selection.
     removeLostSeats(selection.labels.filter((label) => !freeSeats.has(label)));
   }
@@ -86,6 +83,13 @@ export function useSeatSelection(map: SeatMap) {
 }
 
 export type SeatSelection = ReturnType<typeof useSeatSelection>;
+
+function findFreeSeats({ sections }: SeatMap): string[] {
+  return sections
+    .flatMap(({ rows }) => rows.flatMap(({ seats }) => seats))
+    .filter(({ state }) => state === 'free')
+    .map(({ label }) => label);
+}
 
 /** The broken rules, when that is why the server refused the hold. */
 function getViolations(error: unknown): Violation[] {

@@ -8,7 +8,9 @@ export function useQuote(slug: string, selected: string[]) {
 
   return useQuery({
     queryKey: ['quote', slug, seats],
-    queryFn: () => apiPost<Price>(`/events/${encodeURIComponent(slug)}/quote`, { seats }),
+    // `signal` cancels the request when the customer has already chosen the next seat.
+    queryFn: ({ signal }) =>
+      apiPost<Price>(`/events/${encodeURIComponent(slug)}/quote`, { seats }, { signal }),
     enabled: seats.length > 0,
     // Keeps the old amount on the screen until the new one arrives, so the bar does not jump.
     placeholderData: keepPreviousData,

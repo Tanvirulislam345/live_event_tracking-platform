@@ -39,7 +39,7 @@ test('holds the seats once when the answer of the server is lost', async ({ brow
   await seat(page, 'E-1').click();
   await seat(page, 'E-2').click();
   await page.getByRole('button', { name: 'Hold 2 seats' }).click();
-  await expect(page.getByText(/cannot be reached/)).toBeVisible();
+  await expect(page.getByText(/not confirmed yet/)).toBeVisible();
   await expect(seat(page, 'E-1', 'selected')).toBeVisible();
 
   await page.getByRole('button', { name: 'Hold 2 seats' }).click();
@@ -63,6 +63,9 @@ test('works with the keyboard only', async ({ browser }) => {
   await expect(seat(page, 'F-2', 'selected')).toBeFocused();
 
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Remove F-1' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Hold 2 seats' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByText('F-1 and F-2 held for you')).toBeVisible();
@@ -75,7 +78,7 @@ test('fits a phone that is 360 px wide', async ({ browser }) => {
   await expect(seat(page, 'A-1')).toBeHidden();
   await seat(page, 'H-15').click();
   await seat(page, 'H-14').click();
-  await expect(page.getByText(/with fee and VAT/)).toBeVisible();
+  await expect(page.getByText(/^[\d,]+ BDT$/).last()).toBeVisible();
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
   const box = await seat(page, 'H-15').boundingBox();
@@ -95,7 +98,7 @@ test('explains an unknown event and a wrong password', async ({ browser }) => {
   const { page } = await openSeatMap(browser);
 
   await page.goto('/events/unknown');
-  await expect(page.getByText('This event does not exist')).toBeVisible();
+  await expect(page.getByText('Event not found')).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Email').fill('customer@example.com');
@@ -113,7 +116,7 @@ test('shows an error and loads after a retry', async ({ browser }) => {
 
   await page.route('**/seat-map', (route) => route.fulfill({ status: 500, json: {} }));
   await page.reload();
-  await expect(page.getByText('The seat map did not load')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('This did not load')).toBeVisible({ timeout: 15_000 });
   await page.unroute('**/seat-map');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(seat(page, 'A-1')).toBeVisible();

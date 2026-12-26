@@ -1,23 +1,20 @@
-import { SEAT_LOOKS, SeatIcon, type SeatLook } from './seat-look';
-
-const ENTRIES: { look: SeatLook; name: string }[] = [
-  { look: 'free', name: 'Free' },
-  { look: 'selected', name: 'Your choice' },
-  { look: 'held', name: 'Held' },
-  { look: 'sold', name: 'Sold' },
-];
+import { Icon } from '@/components/ui/icon';
+import { SEAT_LOOKS } from './seat-looks';
 
 export function SeatLegend() {
   return (
-    <ul aria-label="What the seats mean" className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-      {ENTRIES.map(({ look, name }) => (
-        <li key={look} className="flex items-center gap-1.5">
+    <ul
+      aria-label="What the seats mean"
+      className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm"
+    >
+      {Object.values(SEAT_LOOKS).map(({ legend, style, icon }) => (
+        <li key={legend} className="flex items-center gap-1.5">
           <span
-            className={`flex size-6 items-center justify-center rounded border-2 text-xs font-semibold ${SEAT_LOOKS[look].style}`}
+            className={`flex size-6 items-center justify-center rounded-t-lg rounded-b border-2 border-b-3 ${style}`}
           >
-            {look === 'free' ? <span aria-hidden>1</span> : <SeatIcon look={look} />}
+            {icon && <Icon name={icon} className="size-3" />}
           </span>
-          {name}
+          {legend}
         </li>
       ))}
     </ul>

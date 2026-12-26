@@ -1,7 +1,8 @@
 import { memo } from 'react';
+import { Icon } from '@/components/ui/icon';
 import type { Seat } from '@/lib/api-types';
 import { formatBdt } from '@/lib/format';
-import { SEAT_LOOKS, SeatIcon } from './seat-look';
+import { SEAT_LOOKS } from './seat-looks';
 
 interface SeatButtonProps {
   seat: Seat;
@@ -22,7 +23,8 @@ export const SeatButton = memo(function SeatButton({
   isTabStop,
 }: SeatButtonProps) {
   const look = isSelected ? 'selected' : seat.state;
-  const { text, style } = SEAT_LOOKS[look];
+  const { text, style, icon } = SEAT_LOOKS[look];
+  const isTaken = look === 'held' || look === 'sold';
 
   return (
     <button
@@ -32,13 +34,13 @@ export const SeatButton = memo(function SeatButton({
       aria-label={`${seat.label}, ${text}, ${formatBdt(pricePoisha)}${isMarked ? ', see the message' : ''}`}
       aria-pressed={isSelected}
       // Not `disabled`, because the keyboard must be able to pass over a taken seat.
-      aria-disabled={look === 'held' || look === 'sold'}
-      className={`flex size-11 scroll-mx-12 scroll-my-48 flex-col items-center justify-center rounded-lg border-2 text-sm leading-none font-semibold aria-disabled:cursor-not-allowed ${style} ${
-        isMarked ? 'ring-3 ring-red-700 ring-offset-1' : ''
-      }`}
+      aria-disabled={isTaken}
+      className={`flex size-11 scroll-mx-12 scroll-my-48 flex-col items-center justify-center rounded-t-2xl rounded-b-lg border-2 border-b-5 text-sm leading-none font-semibold transition-colors aria-disabled:cursor-not-allowed ${style} ${
+        look === 'free' ? 'hover:border-accent hover:bg-accent-soft' : ''
+      } ${isMarked ? 'ring-3 ring-danger ring-offset-2 ring-offset-canvas' : ''}`}
     >
-      <SeatIcon look={look} />
-      <span className={look === 'free' ? '' : 'text-xs'}>{seat.number}</span>
+      {icon && <Icon name={icon} className={`size-4 ${isSelected ? 'animate-pop' : ''}`} />}
+      <span className={icon ? 'text-xs' : ''}>{seat.number}</span>
     </button>
   );
 });
