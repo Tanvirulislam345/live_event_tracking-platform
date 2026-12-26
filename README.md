@@ -91,7 +91,19 @@ The tests start their own temporary PostgreSQL and Redis, so Docker must be runn
 
 ```bash
 npm install
+npx playwright install chromium
 npm run lint
 npm run typecheck
 npm test
+```
+
+`npm test` runs the API tests first and then the browser tests. The browser tests build the real apps and
+start them on ports 4200 and 3200, so they can run beside `docker compose up`. To run one part:
+
+```bash
+npm test -w api
+```
+
+```bash
+npm test -w web
 ```

@@ -1,0 +1,120 @@
+import { expect, test } from '@playwright/test';
+import { EVENT_PATH, holdSeats, openSeatMap, PHONE, seat } from './support/helpers';
+
+test('names a selected seat that somebody else took and keeps the rest', async ({ browser }) => {
+  const anna = await openSeatMap(browser);
+  const ben = await openSeatMap(browser, { email: 'customer2@example.com' });
+
+  await seat(ben.page, 'C-2').click();
+  await seat(ben.page, 'C-3').click();
+  await holdSeats(anna.page, ['C-1', 'C-2']);
+
+  await expect(ben.page.getByText('C-2 just taken by someone else')).toBeVisible();
+  await expect(ben.page.getByText('You still have C-3.')).toBeVisible();
+  await expect(seat(ben.page, 'C-3', 'selected')).toBeVisible();
+});
+
+test('shows the broken rule of the server and marks the seat', async ({ browser }) => {
+  const { page } = await openSeatMap(browser);
+
+  await seat(page, 'D-2').click();
+  await page.getByRole('button', { name: 'Hold 1 seat' }).click();
+
+  await expect(page.getByText(/leaves D-1 alone/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /^D-1,.*see the message/ })).toBeVisible();
+  await expect(seat(page, 'D-2', 'selected')).toBeVisible();
+});
+
+test('holds the seats once when the answer of the server is lost', async ({ browser }) => {
+  const { page } = await openSeatMap(browser);
+  let requests = 0;
+  // The first request reaches the server, but its answer never reaches the browser.
+  await page.route('**/holds', async (route) => {
+    requests++;
+    if (requests > 1) return route.continue();
+    await route.fetch();
+    await route.abort();
+  });
+
+  await seat(page, 'E-1').click();
+  await seat(page, 'E-2').click();
+  await page.getByRole('button', { name: 'Hold 2 seats' }).click();
+  await expect(page.getByText(/cannot be reached/)).toBeVisible();
+  await expect(seat(page, 'E-1', 'selected')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Hold 2 seats' }).click();
+  await expect(page.getByText('E-1 and E-2 held for you')).toBeVisible();
+});
+
+test('works with the keyboard only', async ({ browser }) => {
+  const { page } = await openSeatMap(browser);
+
+  await expect(page.getByRole('button', { name: 'Hold seats' })).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(seat(page, 'A-1')).toBeFocused();
+
+  // Down from A to F, which passes from one section to the next.
+  for (let row = 0; row < 5; row++) await page.keyboard.press('ArrowDown');
+  await expect(seat(page, 'F-1')).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Space');
+  await expect(seat(page, 'F-2', 'selected')).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Hold 2 seats' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('F-1 and F-2 held for you')).toBeVisible();
+});
+
+test('fits a phone that is 360 px wide', async ({ browser }) => {
+  const { page } = await openSeatMap(browser, { viewport: PHONE });
+
+  await page.getByRole('button', { name: /^SILVER/ }).click();
+  await expect(seat(page, 'A-1')).toBeHidden();
+  await seat(page, 'H-15').click();
+  await seat(page, 'H-14').click();
+  await expect(page.getByText(/with fee and VAT/)).toBeVisible();
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
+  const box = await seat(page, 'H-15').boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+});
+
+test('lets an organizer watch the map without booking', async ({ browser }) => {
+  const { page } = await openSeatMap(browser, { email: 'organizer@example.com' });
+
+  await seat(page, 'M-1').click();
+  await expect(seat(page, 'M-1', 'free')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your selection' })).toBeHidden();
+});
+
+test('explains an unknown event and a wrong password', async ({ browser }) => {
+  const { page } = await openSeatMap(browser);
+
+  await page.goto('/events/unknown');
+  await expect(page.getByText('This event does not exist')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByLabel('Email').fill('customer@example.com');
+  await page.getByLabel('Password').fill('wrong');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Wrong email or password')).toBeVisible();
+
+  // Signed out means that the map is closed again.
+  await page.goto(EVENT_PATH);
+  await expect(page).toHaveURL(/\/login\?next=/);
+});
+
+test('shows an error and loads after a retry', async ({ browser }) => {
+  const { page } = await openSeatMap(browser);
+
+  await page.route('**/seat-map', (route) => route.fulfill({ status: 500, json: {} }));
+  await page.reload();
+  await expect(page.getByText('The seat map did not load')).toBeVisible({ timeout: 15_000 });
+  await page.unroute('**/seat-map');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(seat(page, 'A-1')).toBeVisible();
+});

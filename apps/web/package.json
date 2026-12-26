@@ -5,9 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "cp -r .next/static .next/standalone/apps/web/.next/ && node .next/standalone/apps/web/server.js",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "playwright test"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.10",
@@ -17,6 +18,7 @@
     "socket.io-client": "4.8.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
