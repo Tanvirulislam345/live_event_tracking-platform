@@ -57,6 +57,18 @@ Set `LATE_WEBHOOK_SECONDS=10` in `.env` to skip most of that wait.
 
 The worker sends the webhooks and creates the tickets, so it must be running.
 
+## Live updates
+
+- `GET /events` lists the events and `GET /events/:slug/seat-map` returns every seat with its state and the
+  version of the map.
+- A browser opens a WebSocket (Socket.IO) with its sign-in cookie, sends `watch-seat-map` with the event slug
+  and then loads the seat map.
+- `seats-changed` carries the changed seats and the new version. `seat-map-version` repeats the current version
+  every 5 seconds. Decision D6 explains how a browser uses it to notice a missed message.
+- Changes travel from the API and the worker through Redis to every API server. If Redis is down, seats can
+  still be sold and the maps correct themselves within 5 seconds.
+- The worker ends expired holds every second, so open maps show the seats as free. Selling does not wait for it.
+
 ## Load a different venue
 
 Put a JSON file in `apps/api/venues/` (copy an existing one as a start), then:
