@@ -44,7 +44,7 @@ export const venueFileSchema = z
     name: z.string().min(1),
     startsAt: time,
     timeZone,
-    organizer: z.strictObject({ name: z.string().min(1), email: z.email() }),
+    organizer: z.strictObject({ name: z.string().min(1), email: z.email().toLowerCase() }),
     limits: z.strictObject({ maxSeatsPerBooking: count, holdMinutes: count }),
     serviceFee: z.strictObject({ percent, minBdt: amount, maxBdt: amount }),
     vatPercent: percent,
