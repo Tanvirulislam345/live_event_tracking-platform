@@ -1,38 +1,29 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
-import { Loading, LoadError } from '@/components/ui/load-state';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import type { EventSummary } from '@/lib/api-types';
-import { formatDateTime } from '@/lib/format';
+import { EventCard } from './event-card';
 
 export function EventList() {
-  const { data, error, refetch } = useQuery({
+  const { data: events } = useSuspenseQuery({
     queryKey: ['events'],
-    queryFn: () => apiFetch<EventSummary[]>('/events'),
+    queryFn: ({ signal }) => apiFetch<EventSummary[]>('/events', { signal }),
   });
 
-  if (!data) {
-    if (!error) return <Loading label="Loading events…" />;
-    return <LoadError title="No events loaded" error={error} onRetry={() => void refetch()} />;
-  }
-  if (data.length === 0) {
-    return <p className="text-slate-700">There are no events yet. Please come back later.</p>;
+  if (events.length === 0) {
+    return (
+      <p className="rounded-3xl bg-surface px-6 py-12 text-center text-muted shadow-card">
+        There are no events yet. Please come back later.
+      </p>
+    );
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
-      {data.map(({ slug, name, startsAt, timeZone }) => (
-        <li key={slug}>
-          <Link
-            href={`/events/${encodeURIComponent(slug)}`}
-            className="block h-full rounded-lg border border-slate-300 bg-white p-4 hover:border-indigo-700"
-          >
-            <h2 className="text-lg font-semibold">{name}</h2>
-            <p className="mt-1 text-sm text-slate-700">{formatDateTime(startsAt, timeZone)}</p>
-            <p className="mt-3 font-semibold text-indigo-800">Choose seats</p>
-          </Link>
+    <ul className="space-y-6 pb-10">
+      {events.map((event) => (
+        <li key={event.slug}>
+          <EventCard event={event} />
         </li>
       ))}
     </ul>
