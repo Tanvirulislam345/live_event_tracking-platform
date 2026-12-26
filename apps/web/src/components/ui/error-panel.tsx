@@ -11,6 +11,7 @@ interface ErrorPanelProps {
 /** Takes the place of a part of the page that could not be shown. */
 export function ErrorPanel({ error, onRetry }: ErrorPanelProps) {
   const isMissing = hasStatus(error, 404);
+  const isForbidden = hasStatus(error, 403);
 
   return (
     <div
@@ -21,10 +22,13 @@ export function ErrorPanel({ error, onRetry }: ErrorPanelProps) {
         <Icon name="alert" className="size-7" />
       </span>
       <h2 className="text-xl font-bold">
-        {isMissing ? 'We could not find this' : 'This did not load'}
+        {isMissing && 'We could not find this'}
+        {isForbidden && 'You cannot open this page'}
+        {!isMissing && !isForbidden && 'This did not load'}
       </h2>
       <p className="text-muted">{getErrorMessage(error)}</p>
-      {isMissing ? (
+      {/* Trying again helps only when the answer can change. */}
+      {isMissing || isForbidden ? (
         <Link href="/" className={buttonStyle('secondary')}>
           See all events
         </Link>
