@@ -1,11 +1,11 @@
 import { sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
+import { vi } from 'vitest';
 import { users } from '../../src/database/schema/index.js';
 import { loadVenue } from '../../src/database/venue/load-venue.js';
 import { readVenueFile } from '../../src/database/venue/read-venue-file.js';
 import type { Hold } from '../../src/modules/holds/holds.repository.js';
 import type { Violation } from '../../src/modules/holds/seat-rules.js';
-import { SESSION_COOKIE, SessionService } from '../../src/modules/auth/session.service.js';
 import type { TestApp } from './test-app.js';
 
 export const EVENT = 'dhaka-winter-concert';
@@ -22,7 +22,7 @@ export async function loadAppendixA({ database }: TestApp): Promise<void> {
 }
 
 /** Creates customers and signs them in without the slow password check. */
-export async function createCustomers({ app, database }: TestApp, count: number) {
+export async function createCustomers({ database, signInAs }: TestApp, count: number) {
   const created = await database
     .insert(users)
     .values(
@@ -34,12 +34,7 @@ export async function createCustomers({ app, database }: TestApp, count: number)
     )
     .returning();
 
-  return Promise.all(
-    created.map(async (user): Promise<Customer> => {
-      const token = await app.get(SessionService, { strict: false }).createToken(user);
-      return { Cookie: `${SESSION_COOKIE}=${token}` };
-    }),
-  );
+  return Promise.all(created.map((user): Promise<Customer> => signInAs(user)));
 }
 
 export async function hold(
@@ -68,8 +63,14 @@ export async function hold(
 
 /** Empties the venue. Tests use it between two scenarios. */
 export async function removeBookings({ database }: TestApp): Promise<void> {
-  await database.execute(
-    sql`truncate refunds, tickets, webhook_events, payments, booking_seats, bookings`,
+  // A running worker may read these tables at the same moment. PostgreSQL can then refuse the
+  // truncate because of a deadlock, so it is tried again.
+  await vi.waitFor(
+    () =>
+      database.execute(
+        sql`truncate refunds, tickets, webhook_events, payments, booking_seats, bookings`,
+      ),
+    { timeout: 5_000 },
   );
 }
 

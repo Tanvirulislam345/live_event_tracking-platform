@@ -9,6 +9,8 @@ import { ENV } from '../../src/config/config.module.js';
 import type { Env } from '../../src/config/env.js';
 import { APP_OPTIONS, configureApp } from '../../src/configure-app.js';
 import { seedUsers } from '../../src/database/seed-users.js';
+import type { SessionUser } from '../../src/modules/auth/session-user.js';
+import { SESSION_COOKIE, SessionService } from '../../src/modules/auth/session.service.js';
 import { createTestDatabase } from './test-database.js';
 import { createTestRedisUrl } from './test-redis.js';
 
@@ -65,12 +67,28 @@ export async function createTestApp(options: { controllers?: Type[]; env?: Parti
     return { Cookie: cookie.split(';')[0] ?? '' };
   }
 
+  /** Signs in a user without the slow password check. */
+  async function signInAs(user: SessionUser): Promise<{ Cookie: string }> {
+    const token = await app.get(SessionService, { strict: false }).createToken(user);
+    return { Cookie: `${SESSION_COOKIE}=${token}` };
+  }
+
   async function close() {
     await app.close();
     await testDatabase.close();
   }
 
-  return { app, url, clock, database: testDatabase.database, request, login, signIn, close };
+  return {
+    app,
+    url,
+    clock,
+    database: testDatabase.database,
+    request,
+    login,
+    signIn,
+    signInAs,
+    close,
+  };
 }
 
 export type TestApp = Awaited<ReturnType<typeof createTestApp>>;
