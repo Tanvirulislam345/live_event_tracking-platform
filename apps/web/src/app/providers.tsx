@@ -2,16 +2,16 @@
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { PROFILE_KEY } from '@/features/auth/use-session';
+import { profileQuery } from '@/features/auth/use-session';
 import { ApiError, hasStatus } from '@/lib/api-client';
 
 const MAX_RETRIES = 2;
 
 function createQueryClient(): QueryClient {
-  /** The session ended while the page was open. RequireSession then shows the sign-in page. */
+  /** The session ended while the page was open. SessionGate then shows the sign-in page. */
   function handleError(error: Error) {
-    if (hasStatus(error, 401) && queryClient.getQueryData(PROFILE_KEY)) {
-      void queryClient.resetQueries({ queryKey: PROFILE_KEY });
+    if (hasStatus(error, 401) && queryClient.getQueryData(profileQuery.queryKey)) {
+      queryClient.setQueryData(profileQuery.queryKey, null);
     }
   }
 

@@ -1,13 +1,12 @@
-import { RequireSession } from '@/features/auth/require-session';
+import { ProtectedPage } from '@/features/auth/protected-page';
 import { EventList } from '@/features/events/event-list';
+import { EventListSkeleton } from '@/features/events/event-list-skeleton';
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6">
-      <h1 className="mb-4 text-2xl font-bold">Events</h1>
-      <RequireSession>
-        <EventList />
-      </RequireSession>
-    </main>
+    <ProtectedPage loading={<EventListSkeleton />}>
+      <h1 className="mb-5 text-3xl font-bold sm:text-4xl">Upcoming events</h1>
+      <EventList />
+    </ProtectedPage>
   );
 }

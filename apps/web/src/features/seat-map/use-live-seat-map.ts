@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { PROFILE_KEY } from '@/features/auth/use-session';
+import { profileQuery } from '@/features/auth/use-session';
 import { API_URL, apiFetch } from '@/lib/api-client';
 import type { SeatChange, SeatMap } from '@/lib/api-types';
 import { applySeatChange } from './apply-seat-change';
@@ -78,7 +78,7 @@ export function useLiveSeatMap(slug: string) {
     socket.on('connect_error', () => {
       setConnection('reconnecting');
       // The server refused the cookie. Asking for the profile leads to the sign-in page.
-      if (!socket.active) void queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+      if (!socket.active) void queryClient.invalidateQueries({ queryKey: profileQuery.queryKey });
     });
     socket.on('seats-changed', (change: SeatChange) => {
       if (change.eventSlug !== slug) return;

@@ -41,7 +41,7 @@ function LoadedSeatMap({ map, connection }: { map: SeatMap; connection: Connecti
   const activeSection = sections.find(({ name }) => name === sectionName) ?? sections[0];
   const selection = useSeatSelection(map);
   // Only customers book. An organizer watches the map.
-  const isCustomer = useProfile().data?.role === 'customer';
+  const isCustomer = useProfile()?.role === 'customer';
 
   if (!activeSection) return <p>This event has no seats yet.</p>;
 

@@ -1,30 +1,34 @@
 'use client';
 
 import Link from 'next/link';
-import { hasStatus } from '@/lib/api-client';
-import { useLogout, useProfile } from './use-session';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { useLogout, useOptionalProfile } from './use-session';
 
 export function SiteHeader() {
-  const { data: profile, error } = useProfile();
+  const profile = useOptionalProfile();
   const logout = useLogout();
 
   return (
-    <header className="border-b border-slate-300 bg-white">
-      <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="py-2 font-bold">
+    <header className="border-b border-line bg-surface">
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2 text-lg font-bold">
+          <span className="-rotate-12 rounded-lg bg-brand p-1.5">
+            <Icon name="ticket" />
+          </span>
           Live Events
         </Link>
-        {profile && !hasStatus(error, 401) && (
-          <div className="flex min-w-0 items-center gap-3 text-sm">
-            <span className="truncate">{profile.name}</span>
-            <button
-              type="button"
+        {profile && (
+          <div className="flex min-w-0 items-center gap-1 text-sm">
+            <span className="truncate text-muted">{profile.name}</span>
+            <Button
+              variant="ghost"
               onClick={() => logout.mutate()}
-              disabled={logout.isPending}
-              className="min-h-11 shrink-0 px-2 font-semibold text-indigo-800 underline"
+              isLoading={logout.isPending}
+              className="shrink-0 px-3"
             >
               Sign out
-            </button>
+            </Button>
           </div>
         )}
       </div>
