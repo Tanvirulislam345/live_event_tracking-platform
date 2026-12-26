@@ -7,7 +7,7 @@ import { Clock } from '../../src/clock/clock.js';
 import { SettableClock } from '../../src/clock/settable-clock.js';
 import { ENV } from '../../src/config/config.module.js';
 import type { Env } from '../../src/config/env.js';
-import { configureApp } from '../../src/configure-app.js';
+import { APP_OPTIONS, configureApp } from '../../src/configure-app.js';
 import { seedUsers } from '../../src/database/seed-users.js';
 import { createTestDatabase } from './test-database.js';
 import { createTestRedisUrl } from './test-redis.js';
@@ -26,6 +26,7 @@ export async function createTestApp(options: { controllers?: Type[]; env?: Parti
     API_PORT: 0,
     WEB_ORIGIN: 'http://localhost:3000',
     JWT_SECRET: 'a-test-secret-with-at-least-32-characters',
+    PAYMENT_WEBHOOK_SECRET: 'whsec_fullstack_test',
     HOLDS_PER_MINUTE: 1_000,
     ...options.env,
   };
@@ -41,7 +42,7 @@ export async function createTestApp(options: { controllers?: Type[]; env?: Parti
     .useValue(clock)
     .compile();
 
-  const app = module.createNestApplication({ logger: ['error'] });
+  const app = module.createNestApplication({ ...APP_OPTIONS, logger: ['error'] });
   configureApp(app);
   await app.listen(0);
 

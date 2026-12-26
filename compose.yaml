@@ -13,6 +13,7 @@ x-api: &api
     REDIS_URL: redis://redis:6379
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
     JWT_SECRET: ${JWT_SECRET:?set it in .env}
+    PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?set it in .env}
     HOLDS_PER_MINUTE: ${HOLDS_PER_MINUTE:-10}
   depends_on:
     db-setup:

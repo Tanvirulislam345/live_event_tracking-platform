@@ -6,6 +6,7 @@ const validEnv = {
   REDIS_URL: 'redis://localhost:6380',
   WEB_ORIGIN: 'http://localhost:3000',
   JWT_SECRET: 'a-test-secret-with-at-least-32-characters',
+  PAYMENT_WEBHOOK_SECRET: 'another-test-secret-with-32-characters',
 };
 
 describe('loadEnv', () => {

@@ -7,6 +7,7 @@ const envSchema = z.object({
   API_PORT: z.coerce.number().int().positive().default(4000),
   WEB_ORIGIN: z.url(),
   JWT_SECRET: z.string().min(32),
+  PAYMENT_WEBHOOK_SECRET: z.string().min(32),
   HOLDS_PER_MINUTE: z.coerce.number().int().positive().default(10),
 });
 
