@@ -93,3 +93,15 @@ names the old status, so it changes nothing when another request was faster. The
 rules of its own: a booking has a payment time exactly when it was paid, and one booking can have only
 one successful payment. A failed payment is not a booking state, because the customer can try again
 until the hold ends.
+
+## Part D: live seat map
+
+### D6. A browser misses 20 messages while its network is down. How does it notice and how does it catch up?
+
+Each event has a version number. Every seat change raises it by one in the same transaction and the
+message carries the new number. The browser expects its own version plus one, so a higher number means
+that something is missing and an older one is ignored. After a gap or a reconnect it loads the whole
+seat map again, which contains the current version. The server also sends the version every 5 seconds,
+because no later message would show the gap if the last one was lost. I rejected storing the missed
+messages and sending them again, since that needs a history with a limit while the whole map has only
+158 seats.
