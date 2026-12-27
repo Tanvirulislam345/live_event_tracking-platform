@@ -5,6 +5,8 @@ import { useProfile } from '@/features/auth/use-session';
 import { EventCard } from './event-card';
 import { eventsQuery } from './event-queries';
 
+const STEP_MS = 90;
+
 export function EventList() {
   const { data: events } = useSuspenseQuery(eventsQuery);
   const isOrganizer = useProfile()?.role === 'organizer';
@@ -18,9 +20,14 @@ export function EventList() {
   }
 
   return (
-    <ul className="space-y-6 pb-10">
-      {events.map((event) => (
-        <li key={event.slug}>
+    <ul className="grid gap-5 pb-10 lg:grid-cols-2">
+      {events.map((event, index) => (
+        <li
+          key={event.slug}
+          className="animate-rise"
+          // One card after the other.
+          style={{ animationDelay: `${index * STEP_MS}ms` }}
+        >
           <EventCard event={event} isOrganizer={isOrganizer} />
         </li>
       ))}

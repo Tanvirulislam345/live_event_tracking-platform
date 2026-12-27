@@ -44,7 +44,8 @@ test('shows a sale in every report and finds it again', async ({ browser }) => {
   await page.getByLabel('Email').fill('CUSTOMER2@');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(getBookingRows(page).filter({ hasText: 'B-1' })).toContainText('Confirmed');
-  await expect(page.getByText('customer@example.com')).toHaveCount(0);
+  // Only in the bookings: another test may put this customer into the list of payment problems.
+  await expect(getBookingRows(page).filter({ hasText: 'customer@example.com' })).toHaveCount(0);
 
   await page.getByLabel('Status').selectOption('Cancelled');
   await expect(page.getByText('No booking fits these days and this search.')).toBeVisible();

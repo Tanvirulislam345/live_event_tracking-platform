@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { StageScene } from '@/components/stage-scene';
 import { buttonStyle } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { TicketCard } from '@/components/ui/ticket-card';
 import type { EventSummary } from '@/lib/api-types';
 import { formatDay, formatMonth, formatWeekdayTime } from '@/lib/format';
+import { EventPicture } from './event-picture';
 
 interface EventCardProps {
   event: EventSummary;
@@ -18,25 +19,30 @@ export function EventCard({ event, isOrganizer }: EventCardProps) {
   return (
     <Link
       href={isOrganizer ? `${seatMapPath}/dashboard` : seatMapPath}
-      className="group grid overflow-hidden rounded-card bg-surface shadow-card md:grid-cols-[1.2fr_1fr]"
+      className="group block h-full rounded-card transition-transform duration-300 hover:-translate-y-1"
     >
-      <StageScene className="h-48 w-full sm:h-64 md:h-full md:min-h-84" />
-      <div className="flex flex-col justify-between gap-6 p-5 sm:p-8">
-        <div className="flex items-start gap-4 sm:gap-5">
-          <div className="shrink-0 text-center leading-none">
-            <span className="block text-2xl font-semibold">{formatDay(startsAt, timeZone)}</span>
-            <span className="mt-1 block text-muted">{formatMonth(startsAt, timeZone)}</span>
-          </div>
-          <div className="border-l border-line pl-4 sm:pl-5">
+      <TicketCard
+        stub={
+          <>
+            <span className="text-2xl leading-none font-semibold">
+              {formatDay(startsAt, timeZone)}
+            </span>
+            <span className="mt-2 font-medium">{formatMonth(startsAt, timeZone)}</span>
+          </>
+        }
+        background={<EventPicture slug={slug} sizes="(min-width: 1024px) 28rem, 80vw" />}
+      >
+        <div className="flex h-full min-h-44 flex-col justify-between gap-6 text-white sm:min-h-52">
+          <div>
             <h2 className="text-lg font-semibold sm:text-xl">{name}</h2>
-            <p className="mt-2 text-muted">{formatWeekdayTime(startsAt, timeZone)}</p>
+            <p className="mt-1">{formatWeekdayTime(startsAt, timeZone)}</p>
           </div>
+          <span className={buttonStyle('primary', 'self-start group-hover:bg-accent-strong')}>
+            {isOrganizer ? 'Open dashboard' : 'Choose seats'}
+            <Icon name="arrow" className="size-5 transition-transform group-hover:translate-x-1" />
+          </span>
         </div>
-        <span className={buttonStyle('primary', 'self-start group-hover:bg-accent-strong')}>
-          {isOrganizer ? 'Open dashboard' : 'Choose seats'}
-          <Icon name="arrow" className="size-5 transition-transform group-hover:translate-x-1" />
-        </span>
-      </div>
+      </TicketCard>
     </Link>
   );
 }
