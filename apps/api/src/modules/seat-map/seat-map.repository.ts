@@ -17,9 +17,9 @@ const EVENT_FIELDS = {
   timeZone: events.timeZone,
 };
 
-/** Customers may see every event and organizers only their own. */
+/** Customers may see every event that is not hidden and organizers only their own. */
 function isVisibleTo(user: SessionUser) {
-  return user.role === 'organizer' ? eq(events.organizerId, user.id) : undefined;
+  return user.role === 'organizer' ? eq(events.organizerId, user.id) : eq(events.isHidden, false);
 }
 
 export function readVisibleEvents(executor: Executor, user: SessionUser) {

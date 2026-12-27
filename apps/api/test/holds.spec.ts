@@ -202,8 +202,8 @@ describe('holding seats', () => {
     const { hold: second } = await hold(api, badal, ['G-1', 'G-2']);
 
     const stealSeat = api.database.execute(sql`
-      insert into booking_seats (booking_id, seat_id, net_poisha)
-      select ${second.id}, seat_id, 0 from booking_seats where booking_id = ${first.id} limit 1
+      insert into booking_seats (booking_id, seat_id, section_id, net_poisha)
+      select ${second.id}, seat_id, section_id, 0 from booking_seats where booking_id = ${first.id} limit 1
     `);
 
     await expect(stealSeat).rejects.toMatchObject({

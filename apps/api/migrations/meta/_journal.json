@@ -50,6 +50,13 @@
       "when": 1798311650307,
       "tag": "0006_add_seat_map_version",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798353481715,
+      "tag": "0007_prepare_reports",
+      "breakpoints": true
     }
   ]
 }

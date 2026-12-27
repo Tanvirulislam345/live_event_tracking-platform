@@ -51,7 +51,7 @@ export interface PricedBooking {
   vatPoisha: number;
   payablePoisha: number;
   /** In row and number order. */
-  seats: { id: number; netPoisha: number }[];
+  seats: { id: number; sectionId: number; netPoisha: number }[];
 }
 
 /** Prices a booking. The same input always gives the same result: no database and no clock. */
@@ -108,7 +108,11 @@ export function priceBooking({
     serviceFeePoisha,
     vatPoisha,
     payablePoisha,
-    seats: orderedSeats.map(({ id }, index) => ({ id, netPoisha: netPrices[index] ?? 0 })),
+    seats: orderedSeats.map(({ id, sectionId }, index) => ({
+      id,
+      sectionId,
+      netPoisha: netPrices[index] ?? 0,
+    })),
   };
 }
 

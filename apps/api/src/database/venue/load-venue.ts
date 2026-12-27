@@ -1,13 +1,12 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { toBasisPoints, toPoisha } from '../../common/units.js';
-import type { Database, Transaction } from '../database.js';
+import type { Executor, Transaction } from '../database.js';
 import {
   events,
   promotions,
   promotionSections,
   refundTiers,
   seatRows,
-  seats,
   sections,
   users,
 } from '../schema/index.js';
@@ -19,8 +18,8 @@ export type LoadVenueResult = 'created' | 'already-exists';
  * Saves a venue in one transaction: everything or nothing.
  * An existing event is never changed, because customers may already have bookings for it.
  */
-export async function loadVenue(database: Database, venue: VenueFile): Promise<LoadVenueResult> {
-  return database.transaction(async (tx) => {
+export async function loadVenue(executor: Executor, venue: VenueFile): Promise<LoadVenueResult> {
+  return executor.transaction(async (tx) => {
     const organizerId = await findOrCreateOrganizer(tx, venue.organizer);
     const eventId = await insertEvent(tx, venue, organizerId);
 
@@ -60,6 +59,7 @@ async function insertEvent(tx: Transaction, venue: VenueFile, organizerId: numbe
       organizerId,
       startsAt: venue.startsAt,
       timeZone: venue.timeZone,
+      isHidden: venue.isHidden,
       maxSeatsPerBooking: venue.limits.maxSeatsPerBooking,
       holdMinutes: venue.limits.holdMinutes,
       serviceFeeBps: toBasisPoints(venue.serviceFee.percent),
@@ -100,23 +100,25 @@ async function insertSeats(
     section.rows.map((label) => ({ section, label })),
   );
 
-  const insertedRows = await tx
-    .insert(seatRows)
-    .values(
-      rows.map(({ section, label }, position) => ({
-        eventId,
-        sectionId: getSectionId(sectionIds, section.name),
-        label,
-        position,
-      })),
-    )
-    .returning({ id: seatRows.id, label: seatRows.label });
+  await tx.insert(seatRows).values(
+    rows.map(({ section, label }, position) => ({
+      eventId,
+      sectionId: getSectionId(sectionIds, section.name),
+      label,
+      position,
+    })),
+  );
 
-  const seatsPerRow = new Map(rows.map(({ section, label }) => [label, section.seatsPerRow]));
-
-  for (const row of insertedRows) {
-    const numbers = Array.from({ length: seatsPerRow.get(row.label) ?? 0 }, (_, i) => i + 1);
-    await tx.insert(seats).values(numbers.map((number) => ({ rowId: row.id, number })));
+  // PostgreSQL counts from 1 to the size of the row, so a big venue needs no more queries.
+  for (const { name, seatsPerRow } of venue.sections) {
+    await tx.execute(sql`
+      insert into seats (row_id, number)
+      select r.id, n
+      from seat_rows r
+      cross join generate_series(1, ${seatsPerRow}::int) n
+      where r.section_id = ${getSectionId(sectionIds, name)}
+      order by r.position, n
+    `);
   }
 }
 

@@ -138,7 +138,7 @@ export class HoldsService {
 
   private async getEvent(slug: string): Promise<Event> {
     const event = await findEventBySlug(this.database, slug);
-    if (!event) throw new NotFoundException('Event not found');
+    if (!event || event.isHidden) throw new NotFoundException('Event not found');
     return event;
   }
 

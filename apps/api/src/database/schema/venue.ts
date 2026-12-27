@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
   foreignKey,
   index,
@@ -35,6 +36,8 @@ export const events = pgTable(
     vatBps: integer('vat_bps').notNull(),
     // Decision D6: goes up by one with every seat change, so a browser notices a missed message.
     seatMapVersion: integer('seat_map_version').notNull().default(0),
+    // Customers cannot see or book a hidden event. The large test event is one.
+    isHidden: boolean('is_hidden').notNull().default(false),
   },
   (table) => [
     index('events_organizer_id_index').on(table.organizerId),

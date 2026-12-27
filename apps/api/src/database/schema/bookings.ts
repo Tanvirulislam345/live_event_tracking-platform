@@ -12,7 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './users.js';
-import { events, seats } from './venue.js';
+import { events, seats, sections } from './venue.js';
 
 export const bookingStatus = pgEnum('booking_status', [
   'HELD',
@@ -60,6 +60,10 @@ export const bookings = pgTable(
   (table) => [
     unique('bookings_customer_key_unique').on(table.customerId, table.idempotencyKey),
     index('bookings_event_id_index').on(table.eventId),
+    // Checkpoint C4: the order of the booking list, so a page starts right after the last one.
+    index('bookings_paid_index')
+      .on(table.eventId, table.paidAt, table.id)
+      .where(sql`${table.paidAt} is not null`),
     // The worker looks for ended holds every second, so it must not read all bookings.
     index('bookings_held_expires_at_index')
       .on(table.expiresAt)
@@ -89,6 +93,10 @@ export const bookingSeats = pgTable(
     seatId: integer('seat_id')
       .notNull()
       .references(() => seats.id),
+    // Copied from the seat, so the report counts sold seats without reading every seat.
+    sectionId: integer('section_id')
+      .notNull()
+      .references(() => sections.id),
     netPoisha: integer('net_poisha').notNull(),
     releasedAt: timestamp('released_at', { withTimezone: true }),
   },

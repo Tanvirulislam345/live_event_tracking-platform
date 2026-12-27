@@ -137,7 +137,7 @@ export async function insertHold(tx: Transaction, hold: NewHold, price: PricedBo
   const bookingId = booking!.id;
   await tx
     .insert(bookingSeats)
-    .values(pricedSeats.map(({ id, netPoisha }) => ({ bookingId, seatId: id, netPoisha })));
+    .values(pricedSeats.map(({ id, ...seat }) => ({ ...seat, bookingId, seatId: id })));
 
   return bookingId;
 }
