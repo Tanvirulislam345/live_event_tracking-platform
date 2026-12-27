@@ -1,5 +1,5 @@
+import { Money } from '@/components/ui/money';
 import type { Price } from '@/lib/api-types';
-import { formatBdt } from '@/lib/format';
 import { describeCoupon } from './describe-coupon';
 
 interface PriceBreakdownProps {
@@ -30,7 +30,9 @@ export function PriceBreakdown({ price, coupon }: PriceBreakdownProps) {
         <Line label="Rounding to whole BDT" poisha={price.payablePoisha - beforeRounding} />
         <div className="flex justify-between gap-4 border-t border-line pt-3 text-lg font-semibold">
           <dt>Total</dt>
-          <dd className="whitespace-nowrap">{formatBdt(price.payablePoisha)}</dd>
+          <dd className="whitespace-nowrap">
+            <Money poisha={price.payablePoisha} />
+          </dd>
         </div>
       </dl>
       {coupon && (
@@ -46,7 +48,9 @@ function Line({ label, poisha }: { label: string; poisha: number }) {
   return (
     <div className="flex justify-between gap-4">
       <dt className="text-muted">{label}</dt>
-      <dd className="whitespace-nowrap">{formatBdt(poisha)}</dd>
+      <dd className="whitespace-nowrap">
+        <Money poisha={poisha} />
+      </dd>
     </div>
   );
 }

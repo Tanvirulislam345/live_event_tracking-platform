@@ -1,5 +1,5 @@
+import { Money } from '@/components/ui/money';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatBdt } from '@/lib/format';
 import { describeCoupon } from '@/features/bookings/describe-coupon';
 import { useQuote } from './use-quote';
 
@@ -21,7 +21,7 @@ export function QuoteTotal({ slug, selected, coupon }: QuoteTotalProps) {
         <p
           className={`text-lg leading-none sm:text-xl font-semibold whitespace-nowrap transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}
         >
-          {formatBdt(data.payablePoisha)}
+          <Money poisha={data.payablePoisha} />
         </p>
       ) : (
         <Skeleton className="h-6 w-28 rounded-control" />

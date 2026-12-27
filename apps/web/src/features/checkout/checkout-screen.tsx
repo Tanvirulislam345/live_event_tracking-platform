@@ -1,32 +1,47 @@
 'use client';
 
 import { useSuspenseQuery } from '@tanstack/react-query';
+import { Notice } from '@/components/ui/notice';
 import { bookingQuery } from '@/features/bookings/booking-queries';
 import { OrderSummary } from '@/features/bookings/order-summary';
-import { formatDateTime } from '@/lib/format';
+import { EventBanner } from '@/features/events/event-banner';
 import { CheckoutResult } from './checkout-result';
 import { getCheckoutState } from './checkout-state';
-import { PaymentPanel } from './payment-panel';
+import { HoldCountdown } from './hold-countdown';
+import { PaymentActions } from './payment-actions';
 
 export function CheckoutScreen({ id }: { id: string }) {
   const { data: booking } = useSuspenseQuery(bookingQuery(id));
-  const { event } = booking;
   const state = getCheckoutState(booking);
   const canPay = state === 'ready' || state === 'waiting' || state === 'failed';
 
   return (
-    <div className="pb-10">
-      <h1 className="text-xl font-semibold sm:text-2xl">Checkout</h1>
-      <p className="mt-1 mb-5 text-muted">
-        {event.name}, {formatDateTime(event.startsAt, event.timeZone)}
-      </p>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
+    <div className="grid gap-4 pb-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6">
+      <div className="flex flex-col gap-4">
         {canPay ? (
-          <PaymentPanel booking={booking} state={state} />
+          // On a wide screen the banner is as high as the order beside it.
+          <EventBanner event={booking.event} className="flex flex-1 flex-col">
+            <HoldCountdown booking={booking} />
+          </EventBanner>
         ) : (
-          <CheckoutResult booking={booking} state={state} />
+          <EventBanner event={booking.event} />
         )}
-        <OrderSummary booking={booking} />
+        {state === 'waiting' && (
+          <Notice tone="info" title="Waiting for the payment result">
+            This page updates by itself. If you have not paid yet, open the pay page again.
+          </Notice>
+        )}
+        {state === 'failed' && (
+          <Notice tone="error" title="The payment did not go through">
+            Your seats are still held. You can try again until the time is over.
+          </Notice>
+        )}
+        {!canPay && <CheckoutResult booking={booking} state={state} />}
+      </div>
+      <div>
+        <OrderSummary booking={booking}>
+          {canPay && <PaymentActions booking={booking} isWaiting={state === 'waiting'} />}
+        </OrderSummary>
       </div>
     </div>
   );

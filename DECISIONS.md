@@ -98,8 +98,9 @@ until the hold ends.
 
 ### D5. How does a customer find good seats on a small phone?
 
-The price comes first. Three buttons at the top show each section with its price and its free seats,
-and the map shows only the chosen section. Every seat is a 44 px button, so a long row scrolls
+The price comes first. Tabs at the top show each section with its price and its free seats, and the map
+shows only the chosen section, on a phone and on a desktop. A tab also counts the seats chosen in it,
+so a choice in another section is not forgotten. Every seat is a 44 px button, so a long row scrolls
 sideways while the row letter stays in place. The chosen seats, the total and the Hold button stay at
 the bottom of the screen. Each state has its own icon and a spoken name, so nobody depends on the
 colour. I also tried the whole hall on one phone screen and dropped it, because the 15 seats of a

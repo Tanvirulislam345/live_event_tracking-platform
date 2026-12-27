@@ -7,9 +7,15 @@ const bdtFormat = new Intl.NumberFormat('en-GB', {
 const compactFormat = new Intl.NumberFormat('en-US', { notation: 'compact' });
 const listFormat = new Intl.ListFormat('en-GB');
 
-/** 34380 becomes "343.80 BDT" and 722000 becomes "7,220 BDT". */
+/** 34380 becomes "343.80" and 722000 becomes "7,220". */
+export function formatAmount(poisha: number): string {
+  return bdtFormat.format(poisha / 100);
+}
+
+/** For text without markup, such as a label for screen readers. Elsewhere use `Money`.
+ *  34380 becomes "343.80 BDT" and 722000 becomes "7,220 BDT". */
 export function formatBdt(poisha: number): string {
-  return `${bdtFormat.format(poisha / 100)} BDT`;
+  return `${formatAmount(poisha)} BDT`;
 }
 
 /** For the axis of a chart: 2000000 becomes "20K". */
@@ -55,6 +61,11 @@ export function formatDay(iso: string, timeZone: string): string {
 /** "Jan 2027" */
 export function formatMonth(iso: string, timeZone: string): string {
   return formatDate(iso, timeZone, { month: 'short', year: 'numeric' });
+}
+
+/** "Friday 15 January 2027" */
+export function formatFullDay(iso: string, timeZone: string): string {
+  return formatDate(iso, timeZone, { dateStyle: 'full' });
 }
 
 /** "Friday at 19:00" */

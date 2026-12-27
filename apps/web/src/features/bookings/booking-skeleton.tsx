@@ -1,14 +1,12 @@
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
-/** For the checkout and for one booking, which have the same layout. */
+/** For the checkout and for one booking, which have the same columns. */
 export function BookingSkeleton() {
   return (
     <SkeletonGroup label="Loading your booking…">
-      <Skeleton className="h-10 w-52" />
-      <Skeleton className="mt-2 mb-5 h-5 w-72 max-w-full" />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
-        <Skeleton className="h-56 rounded-card" />
-        <Skeleton className="h-96 rounded-card" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-6">
+        <Skeleton className="h-64 lg:h-96" />
+        <Skeleton className="h-96" />
       </div>
     </SkeletonGroup>
   );

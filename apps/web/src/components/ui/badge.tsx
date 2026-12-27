@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Icon, type IconName } from './icon';
 
 const TONES = {
-  good: 'bg-accent-soft text-accent-strong',
+  good: 'bg-success-soft text-success',
+  partly: 'bg-accent-soft text-accent-strong',
   waiting: 'bg-brand-soft text-ink',
   neutral: 'bg-line text-ink',
   bad: 'bg-danger-soft text-danger',

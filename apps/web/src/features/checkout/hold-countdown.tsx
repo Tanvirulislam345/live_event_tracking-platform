@@ -4,7 +4,7 @@ import { useSecondsLeft } from './use-seconds-left';
 
 const LAST_MINUTE = 60;
 
-/** Its own component, so only the clock is drawn again every second. */
+/** White on the dark banner. Its own component, so only the clock is drawn again every second. */
 export function HoldCountdown({ booking }: { booking: Booking }) {
   const { createdAt, expiresAt, clockOffsetMs } = booking;
   const secondsLeft = useSecondsLeft(expiresAt, clockOffsetMs);
@@ -12,25 +12,23 @@ export function HoldCountdown({ booking }: { booking: Booking }) {
   const isLastMinute = secondsLeft <= LAST_MINUTE;
 
   return (
-    <div>
-      <div className="flex items-end justify-between gap-4">
-        <p className="text-muted">Your seats are held for</p>
-        <p
-          role="timer"
-          aria-label="Time left to pay"
-          className={`text-2xl leading-none font-semibold tabular-nums ${isLastMinute ? 'text-danger' : ''}`}
-        >
-          {formatCountdown(secondsLeft)}
-        </p>
-      </div>
-      <div aria-hidden className="mt-4 h-2.5 overflow-hidden rounded-full bg-line">
+    <div className="mt-6 flex flex-1 flex-col justify-end gap-3">
+      <p className="font-medium">Your seats are held for</p>
+      <p
+        role="timer"
+        aria-label="Time left to pay"
+        className={`self-start rounded-control text-3xl font-semibold tabular-nums ${isLastMinute ? 'bg-danger px-3 py-1' : ''}`}
+      >
+        {formatCountdown(secondsLeft)}
+      </p>
+      <div aria-hidden className="h-2 overflow-hidden rounded-full bg-white/30">
         <div
-          className={`h-full origin-left rounded-full transition-transform ${isLastMinute ? 'bg-danger' : 'bg-brand'}`}
+          className="h-full origin-left rounded-full bg-brand transition-transform"
           style={{ transform: `scaleX(${Math.min(1, secondsLeft / totalSeconds)})` }}
         />
       </div>
       {/* Always there, so a screen reader notices when the text appears. */}
-      <p role="status" className="mt-2 text-sm font-semibold text-danger empty:hidden">
+      <p role="status" className="text-sm font-semibold empty:hidden">
         {isLastMinute && 'Less than one minute left.'}
       </p>
     </div>

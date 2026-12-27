@@ -18,6 +18,8 @@
   --text-xl--line-height: 1.3;
   --text-2xl: 2.25rem;
   --text-2xl--line-height: 1.2;
+  --text-3xl: 4rem; /* Only the countdown */
+  --text-3xl--line-height: 1;
 
   --font-weight-normal: 400;
   --font-weight-medium: 500; /* Labels */
@@ -44,6 +46,10 @@
   --color-danger: #c81e1e;
   --color-danger-strong: #991b1b;
   --color-danger-soft: #fdecec;
+
+  /* Green: done and paid */
+  --color-success: #166534;
+  --color-success-soft: #dcf5e3;
 
   /* Two corners for the whole site. Only badges and the avatar are round. */
   --radius-card: 0.75rem;
@@ -93,6 +99,24 @@
   :focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 2px;
+  }
+
+  /* A thin scrollbar everywhere. Firefox knows only the second way. */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: var(--color-control);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-control) transparent;
+    }
   }
 
   h1,

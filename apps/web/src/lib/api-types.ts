@@ -69,6 +69,8 @@ export type PaymentStatus = 'PENDING' | 'FAILED' | 'SUCCEEDED' | 'AMOUNT_MISMATC
 export interface BookingSummary {
   id: string;
   status: BookingStatus;
+  /** Until then the seats are held. Means nothing after the payment. */
+  expiresAt: string;
   event: EventSummary;
   payablePoisha: number;
   seats: string[];

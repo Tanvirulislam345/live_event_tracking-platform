@@ -6,6 +6,7 @@ const VARIANTS = {
     'px-5 bg-accent text-white hover:bg-accent-strong disabled:bg-line disabled:text-muted disabled:shadow-none shadow-card',
   secondary: 'px-5 border border-control bg-surface text-ink hover:bg-canvas disabled:opacity-50',
   danger: 'px-5 bg-danger text-white hover:bg-danger-strong disabled:bg-line disabled:text-muted',
+  outlineDanger: 'px-3 text-sm border border-danger bg-surface text-danger hover:bg-danger-soft',
   ghost: 'px-3 text-ink hover:bg-ink/5',
 };
 

@@ -1,7 +1,7 @@
 import { Icon } from '@/components/ui/icon';
+import { Money } from '@/components/ui/money';
 import { TabBar } from '@/components/ui/tab-bar';
 import type { Section } from '@/lib/api-types';
-import { formatBdt } from '@/lib/format';
 
 interface SectionFilterProps {
   sections: Section[];
@@ -46,7 +46,9 @@ export function SectionFilter({
               </>
             )}
           </span>
-          <span className="block font-semibold sm:text-lg">{formatBdt(section.pricePoisha)}</span>
+          <span className="block font-semibold sm:text-lg">
+            <Money poisha={section.pricePoisha} />
+          </span>
           <span className="block text-sm">{free} free</span>
         </>
       ),

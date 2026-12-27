@@ -1,6 +1,7 @@
 'use client';
 
 import { useSuspenseQuery } from '@tanstack/react-query';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useProfile } from '@/features/auth/use-session';
 import { EventCard } from './event-card';
 import { eventsQuery } from './event-queries';
@@ -12,11 +13,7 @@ export function EventList() {
   const isOrganizer = useProfile()?.role === 'organizer';
 
   if (events.length === 0) {
-    return (
-      <p className="rounded-card bg-surface px-6 py-12 text-center text-muted shadow-card">
-        There are no events yet. Please come back later.
-      </p>
-    );
+    return <EmptyState text="There are no events yet. Please come back later." />;
   }
 
   return (

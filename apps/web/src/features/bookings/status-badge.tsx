@@ -7,8 +7,8 @@ const LOOKS: Record<BookingStatus, { text: string; tone: BadgeTone; icon: IconNa
   EXPIRED: { text: 'Hold ended', tone: 'neutral', icon: 'close' },
   RELEASED: { text: 'Seats given back', tone: 'neutral', icon: 'close' },
   PAID: { text: 'Confirmed', tone: 'good', icon: 'check' },
-  PARTIALLY_CANCELLED: { text: 'Partly cancelled', tone: 'good', icon: 'check' },
-  CANCELLED: { text: 'Cancelled', tone: 'neutral', icon: 'close' },
+  PARTIALLY_CANCELLED: { text: 'Partly cancelled', tone: 'partly', icon: 'info' },
+  CANCELLED: { text: 'Cancelled', tone: 'bad', icon: 'close' },
 };
 
 export function StatusBadge({ status }: { status: BookingStatus }) {

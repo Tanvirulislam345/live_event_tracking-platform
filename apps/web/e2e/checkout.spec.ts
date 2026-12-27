@@ -49,10 +49,18 @@ test('books with a coupon, pays after a failure and cancels one seat', async ({ 
   await page.getByRole('link', { name: 'See my booking' }).click();
   await expect(page.getByText('Valid ticket')).toHaveCount(5);
 
-  await page.getByText('Cancel seats').click();
-  await page.getByLabel('K-5').check();
-  await expect(page.getByText('90% of the seat price')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel 1 seat' }).click();
+  const cancelButton = page.getByRole('button', { name: 'Cancel ticket K-5' });
+  const dialog = page.getByRole('dialog', { name: 'Cancel K-5?' });
+  await cancelButton.click();
+  await expect(dialog.getByText('90% of the seat price')).toBeVisible();
+  // Escape keeps the ticket.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(cancelButton).toBeFocused();
+  await expect(page.getByText('Valid ticket')).toHaveCount(5);
+
+  await cancelButton.click();
+  await dialog.getByRole('button', { name: 'Cancel ticket' }).click();
   await expect(page.getByText('K-5 cancelled')).toBeVisible();
   await expect(page.getByText('Valid ticket')).toHaveCount(4);
   await expect(page.getByText('Partly cancelled')).toBeVisible();
