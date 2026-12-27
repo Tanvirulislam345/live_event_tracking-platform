@@ -22,7 +22,7 @@ export function EventPicture({ slug, sizes }: EventPictureProps) {
         sizes={sizes}
         className="object-cover transition-transform duration-700 group-hover:scale-110"
       />
-      <div className="absolute inset-0 bg-linear-to-r from-ink/90 to-ink/40" />
+      <div className="absolute inset-0 bg-linear-to-r from-ink/90 to-ink/60" />
     </>
   );
 }
