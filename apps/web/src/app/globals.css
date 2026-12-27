@@ -54,11 +54,18 @@
 
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-pop: pop 160ms ease-out;
+  --animate-fade: fade 200ms ease-out;
   --animate-rise: rise 400ms ease-out backwards;
 
   @keyframes shimmer {
     to {
       background-position: -200% 0;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
     }
   }
 

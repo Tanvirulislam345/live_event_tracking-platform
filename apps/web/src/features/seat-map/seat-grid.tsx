@@ -4,28 +4,19 @@ import { findNextSeat } from './grid-navigation';
 import { SeatSection } from './seat-section';
 
 interface SeatGridProps {
-  sections: Section[];
-  activeSection: Section;
+  section: Section;
   selected: string[];
   markedSeats: string[];
   /** Missing for someone who may only watch. */
   onToggle?: (label: string) => void;
-  onSectionFocus: (name: string) => void;
 }
 
-/** All seats as one grid. It handles clicks and arrow keys for every seat inside. */
-export function SeatGrid({
-  sections,
-  activeSection,
-  selected,
-  markedSeats,
-  onToggle,
-  onSectionFocus,
-}: SeatGridProps) {
+/** The seats of one section as a grid. It handles clicks and arrow keys for every seat inside. */
+export function SeatGrid({ section, selected, markedSeats, onToggle }: SeatGridProps) {
   const [focusedSeat, setFocusedSeat] = useState<string>();
 
-  // Tab returns to the last seat, unless a phone shows another section now.
-  const activeSeats = activeSection.rows.flatMap(({ seats }) => seats);
+  // Tab returns to the last seat, unless another section is open now.
+  const activeSeats = section.rows.flatMap(({ seats }) => seats);
   const tabStop =
     activeSeats.find(({ label }) => label === focusedSeat)?.label ?? activeSeats[0]?.label;
 
@@ -53,19 +44,16 @@ export function SeatGrid({
       onFocus={handleFocus}
       onKeyDown={handleKeyDown}
       onClick={handleClick}
-      className="space-y-7"
+      className="min-w-0 rounded-card bg-surface p-4 shadow-card"
     >
-      {sections.map((section) => (
-        <SeatSection
-          key={section.name}
-          section={section}
-          isActive={section === activeSection}
-          selected={selected}
-          markedSeats={markedSeats}
-          tabStop={tabStop}
-          onFocus={onSectionFocus}
-        />
-      ))}
+      {/* The key lets every section appear with the animation and scrolled to its first seat. */}
+      <SeatSection
+        key={section.name}
+        section={section}
+        selected={selected}
+        markedSeats={markedSeats}
+        tabStop={tabStop}
+      />
     </div>
   );
 }

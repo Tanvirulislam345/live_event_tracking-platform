@@ -37,7 +37,7 @@ export const SeatButton = memo(function SeatButton({
       aria-disabled={isTaken}
       className={`flex size-11 scroll-mx-12 scroll-my-48 flex-col items-center justify-center rounded-t-2xl rounded-b-lg border-2 border-b-5 text-sm leading-none font-semibold transition-colors aria-disabled:cursor-not-allowed ${style} ${
         look === 'free' ? 'hover:border-accent hover:bg-accent-soft' : ''
-      } ${isMarked ? 'ring-3 ring-danger ring-offset-2 ring-offset-canvas' : ''}`}
+      } ${isMarked ? 'ring-3 ring-danger ring-offset-2 ring-offset-surface' : ''}`}
     >
       {icon && <Icon name={icon} className={`size-4 ${isSelected ? 'animate-pop' : ''}`} />}
       <span className={icon ? 'text-sm' : ''}>{seat.number}</span>

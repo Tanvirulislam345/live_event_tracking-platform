@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   holdSeats,
   openSeatMap,
+  openSection,
   payWith,
   PHONE,
   seat,
@@ -21,6 +22,7 @@ async function readSecondsLeft(page: Page): Promise<number> {
 test('books with a coupon, pays after a failure and cancels one seat', async ({ browser }) => {
   const { page } = await openSeatMap(browser);
 
+  await openSection(page, 'SILVER');
   for (const label of ['K-1', 'K-2', 'K-3', 'K-4', 'K-5']) await seat(page, label).click();
   await page.getByRole('button', { name: 'Add a coupon code' }).click();
   await page.getByLabel('Coupon code').fill('stage15');
@@ -63,7 +65,7 @@ test('counts down with the server time, also after a refresh', async ({ browser 
   const { page } = await openSeatMap(browser);
   // The clock of this browser is one hour fast. A countdown that used it would already be over.
   await page.clock.install({ time: Date.now() + 60 * 60 * 1000 });
-  await holdSeats(page, ['J-1', 'J-2']);
+  await holdSeats(page, 'SILVER', ['J-1', 'J-2']);
 
   const before = await readSecondsLeft(page);
   expect(before).toBeGreaterThan(7 * 60);
@@ -79,7 +81,7 @@ test('counts down with the server time, also after a refresh', async ({ browser 
 test('hides a booking from another customer and gives seats back', async ({ browser }) => {
   const anna = await openSeatMap(browser);
   const ben = await openSeatMap(browser, { email: 'customer2@example.com' });
-  await holdSeats(anna.page, ['J-14', 'J-15']);
+  await holdSeats(anna.page, 'SILVER', ['J-14', 'J-15']);
 
   await ben.page.goto(new URL(anna.page.url()).pathname);
   await expect(ben.page.getByText('Booking not found')).toBeVisible();
@@ -87,13 +89,14 @@ test('hides a booking from another customer and gives seats back', async ({ brow
   await anna.page.getByRole('button', { name: 'Give the seats back' }).click();
   await expect(anna.page.getByRole('heading', { name: 'You gave the seats back' })).toBeVisible();
   await anna.page.getByRole('link', { name: 'Choose seats again' }).click();
+  await openSection(anna.page, 'SILVER');
   await expect(seat(anna.page, 'J-14', 'free')).toBeVisible();
 });
 
 test('explains the end of the hold and confirms a late payment', async ({ browser }) => {
   test.setTimeout(LONG_TEST_MS);
   const { page } = await openSeatMap(browser, { path: SHORT_HOLD_PATH });
-  await holdSeats(page, ['AA-1', 'AA-2']);
+  await holdSeats(page, 'BALCONY', ['AA-1', 'AA-2']);
   await payWith(page, SUCCEED_LATE);
 
   await expect(page.getByText('Waiting for the payment result')).toBeVisible();
@@ -113,12 +116,12 @@ test('promises a refund when the seats were sold before a late payment', async (
     path: SHORT_HOLD_PATH,
     email: 'customer2@example.com',
   });
-  await holdSeats(anna.page, ['BB-1', 'BB-2']);
+  await holdSeats(anna.page, 'BALCONY', ['BB-1', 'BB-2']);
   await payWith(anna.page, SUCCEED_LATE);
 
   await expect(seat(ben.page, 'BB-1', 'held')).toBeVisible();
   await expect(seat(ben.page, 'BB-1', 'free')).toBeVisible({ timeout: 70_000 });
-  await holdSeats(ben.page, ['BB-1', 'BB-2']);
+  await holdSeats(ben.page, 'BALCONY', ['BB-1', 'BB-2']);
 
   await expect(
     anna.page.getByRole('heading', { name: 'Your payment will be refunded' }),
@@ -131,8 +134,7 @@ test('fits a phone on every page after the seat map', async ({ browser }) => {
   const expectNoSidewaysScroll = async () =>
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
 
-  await page.getByRole('button', { name: /^SILVER/ }).click();
-  await holdSeats(page, ['L-1', 'L-2']);
+  await holdSeats(page, 'SILVER', ['L-1', 'L-2']);
   await expect(page.getByRole('timer')).toBeVisible();
   await expectNoSidewaysScroll();
 

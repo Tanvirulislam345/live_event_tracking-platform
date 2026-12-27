@@ -44,8 +44,18 @@ export function seat(page: Page, label: string, state?: string): Locator {
   return page.getByRole('button', { name: new RegExp(`^${label}, ${state ?? ''}`) });
 }
 
-/** Ends on the checkout page. */
-export async function holdSeats(page: Page, labels: string[]) {
+/** Only one section is on the screen, so a test opens the one with its seats first. */
+export async function openSection(page: Page, name: string) {
+  const tab = page.getByRole('group', { name: 'Section' }).getByRole('button', {
+    name: new RegExp(`^${name}`),
+  });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-pressed', 'true');
+}
+
+/** Ends on the checkout page. All seats must be in this section. */
+export async function holdSeats(page: Page, section: string, labels: string[]) {
+  await openSection(page, section);
   for (const label of labels) await seat(page, label).click();
   await page.getByRole('button', { name: /^Hold \d/ }).click();
   await page.waitForURL(/\/checkout\//);

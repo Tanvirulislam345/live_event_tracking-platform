@@ -1,8 +1,8 @@
-/** Finds the seat to focus after an arrow key. Works only with the rows that are on the screen. */
+/** Finds the seat to focus after an arrow key. Nothing at the edge of the section. */
 export function findNextSeat(grid: HTMLElement, current: HTMLElement, key: string) {
-  const rows = [...grid.querySelectorAll<HTMLElement>('[role="row"]')]
-    .filter((row) => row.offsetParent !== null)
-    .map((row) => [...row.querySelectorAll<HTMLElement>('[data-seat]')]);
+  const rows = [...grid.querySelectorAll<HTMLElement>('[role="row"]')].map((row) => [
+    ...row.querySelectorAll<HTMLElement>('[data-seat]'),
+  ]);
   const rowIndex = rows.findIndex((row) => row.includes(current));
   const row = rows[rowIndex] ?? [];
   const seatIndex = row.indexOf(current);

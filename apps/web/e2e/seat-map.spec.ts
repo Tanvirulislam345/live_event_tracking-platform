@@ -1,13 +1,22 @@
 import { expect, test } from '@playwright/test';
-import { accountButton, EVENT_PATH, holdSeats, openSeatMap, PHONE, seat } from './support/helpers';
+import {
+  accountButton,
+  EVENT_PATH,
+  holdSeats,
+  openSeatMap,
+  openSection,
+  PHONE,
+  seat,
+} from './support/helpers';
 
 test('names a selected seat that somebody else took and keeps the rest', async ({ browser }) => {
   const anna = await openSeatMap(browser);
   const ben = await openSeatMap(browser, { email: 'customer2@example.com' });
 
+  await openSection(ben.page, 'GOLD');
   await seat(ben.page, 'C-2').click();
   await seat(ben.page, 'C-3').click();
-  await holdSeats(anna.page, ['C-1', 'C-2']);
+  await holdSeats(anna.page, 'GOLD', ['C-1', 'C-2']);
 
   await expect(ben.page.getByText('C-2 just taken by someone else')).toBeVisible();
   await expect(ben.page.getByText('You still have C-3.')).toBeVisible();
@@ -17,6 +26,7 @@ test('names a selected seat that somebody else took and keeps the rest', async (
 test('shows the broken rule of the server and marks the seat', async ({ browser }) => {
   const { page } = await openSeatMap(browser);
 
+  await openSection(page, 'GOLD');
   await seat(page, 'D-2').click();
   await page.getByRole('button', { name: 'Hold 1 seat' }).click();
 
@@ -36,6 +46,7 @@ test('holds the seats once when the answer of the server is lost', async ({ brow
     await route.abort();
   });
 
+  await openSection(page, 'GOLD');
   await seat(page, 'E-1').click();
   await seat(page, 'E-2').click();
   await page.getByRole('button', { name: 'Hold 2 seats' }).click();
@@ -49,16 +60,37 @@ test('holds the seats once when the answer of the server is lost', async ({ brow
   );
 });
 
+test('shows one section at a time and keeps the seats chosen in another one', async ({
+  browser,
+}) => {
+  const { page } = await openSeatMap(browser);
+
+  await seat(page, 'A-1').click();
+  await openSection(page, 'SILVER');
+  await expect(seat(page, 'A-1')).toBeHidden();
+  await seat(page, 'M-1').click();
+
+  await expect(page.getByRole('button', { name: /^VIP.*1 chosen/ })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Chosen seats' })).toHaveText('A-1M-1');
+  await openSection(page, 'VIP');
+  await expect(seat(page, 'A-1', 'selected')).toBeVisible();
+});
+
 test('works with the keyboard only', async ({ browser }) => {
   const { page } = await openSeatMap(browser);
 
   await expect(page.getByRole('button', { name: 'Hold seats' })).toBeVisible();
   await accountButton(page).focus();
   await page.keyboard.press('Tab');
-  await expect(seat(page, 'A-1')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: /^GOLD/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(seat(page, 'C-1')).toBeFocused();
 
-  // Down from A to F, which passes from one section to the next.
-  for (let row = 0; row < 5; row++) await page.keyboard.press('ArrowDown');
+  // Down from C to F, the last row of the section. One more press stays there.
+  for (let row = 0; row < 4; row++) await page.keyboard.press('ArrowDown');
   await expect(seat(page, 'F-1')).toBeFocused();
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowRight');
@@ -81,7 +113,7 @@ test('works with the keyboard only', async ({ browser }) => {
 test('fits a phone that is 360 px wide', async ({ browser }) => {
   const { page } = await openSeatMap(browser, { viewport: PHONE });
 
-  await page.getByRole('button', { name: /^SILVER/ }).click();
+  await openSection(page, 'SILVER');
   await expect(seat(page, 'A-1')).toBeHidden();
   await seat(page, 'H-15').click();
   await seat(page, 'H-14').click();
@@ -96,6 +128,7 @@ test('fits a phone that is 360 px wide', async ({ browser }) => {
 test('lets an organizer watch the map without booking', async ({ browser }) => {
   const { page } = await openSeatMap(browser, { email: 'organizer@example.com' });
 
+  await openSection(page, 'SILVER');
   await seat(page, 'M-1').click();
   await expect(seat(page, 'M-1', 'free')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Your selection' })).toBeHidden();

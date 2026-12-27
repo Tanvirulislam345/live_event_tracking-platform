@@ -3,15 +3,12 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 export function SeatMapSkeleton() {
   return (
     <SkeletonGroup label="Loading the seat map…">
-      <Skeleton className="h-9 w-64 max-w-full" />
-      <Skeleton className="mt-2 mb-5 h-5 w-52" />
-      <div className="gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="space-y-4">
-          <Skeleton className="h-22 lg:hidden" />
-          <Skeleton className="h-14" />
-          <Skeleton className="h-96" />
-        </div>
-        <Skeleton className="hidden h-48 rounded-card lg:block" />
+      <Skeleton className="h-25 sm:h-33" />
+      <div className="mt-4 space-y-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-6 lg:gap-y-4 lg:space-y-0">
+        <Skeleton className="h-24" />
+        <Skeleton className="hidden h-24 lg:block" />
+        <Skeleton className="h-64" />
+        <Skeleton className="hidden h-48 lg:block" />
       </div>
     </SkeletonGroup>
   );

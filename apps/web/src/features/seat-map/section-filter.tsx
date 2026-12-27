@@ -1,50 +1,57 @@
-import { memo } from 'react';
+import { Icon } from '@/components/ui/icon';
+import { TabBar } from '@/components/ui/tab-bar';
 import type { Section } from '@/lib/api-types';
 import { formatBdt } from '@/lib/format';
 
 interface SectionFilterProps {
   sections: Section[];
   activeSection: Section;
+  selected: string[];
+  markedSeats: string[];
   onChoose: (name: string) => void;
 }
 
-/** Price first: a customer on a phone picks a price and then sees only those seats. */
-export const SectionFilter = memo(function SectionFilter({
+/** Price first: a customer picks a price and then sees only those seats. */
+export function SectionFilter({
   sections,
   activeSection,
+  selected,
+  markedSeats,
   onChoose,
 }: SectionFilterProps) {
-  return (
-    <div
-      role="group"
-      aria-label="Section"
-      className="-mx-4 flex gap-2 overflow-x-auto p-1 px-4 lg:hidden"
-    >
-      {sections.map((section) => {
-        const isActive = section === activeSection;
+  const tabs = sections.map((section) => {
+    const seats = section.rows.flatMap((row) => row.seats);
+    // The other sections are hidden, so their tab reminds of the seats chosen there.
+    const chosen = seats.filter(({ label }) => selected.includes(label)).length;
+    const free = seats.filter(({ state }) => state === 'free').length;
+    const isMarked = seats.some(({ label }) => markedSeats.includes(label));
 
-        return (
-          <button
-            key={section.name}
-            type="button"
-            aria-pressed={isActive}
-            onClick={() => onChoose(section.name)}
-            className={`min-w-25 flex-1 rounded-card border-2 px-2 py-2.5 text-left transition-colors ${
-              isActive ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
-            }`}
-          >
-            <span className="block text-sm font-medium">{section.name}</span>
-            <span className="block text-base leading-tight font-semibold whitespace-nowrap">
-              {formatBdt(section.pricePoisha)}
-            </span>
-            <span className="block text-sm">{countFreeSeats(section)} free</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-});
+    return {
+      id: section.name,
+      content: (
+        <>
+          <span className="flex items-center justify-between gap-2 text-sm font-medium">
+            {section.name}
+            {chosen > 0 && (
+              <span className="flex items-center gap-0.5 rounded-full bg-accent-soft px-1.5 text-accent-strong">
+                <Icon name="check" className="size-3" />
+                {chosen}
+                <span className="sr-only">chosen</span>
+              </span>
+            )}
+            {isMarked && (
+              <>
+                <Icon name="alert" className="size-4" />
+                <span className="sr-only">see the message</span>
+              </>
+            )}
+          </span>
+          <span className="block font-semibold sm:text-lg">{formatBdt(section.pricePoisha)}</span>
+          <span className="block text-sm">{free} free</span>
+        </>
+      ),
+    };
+  });
 
-function countFreeSeats({ rows }: Section): number {
-  return rows.flatMap(({ seats }) => seats).filter(({ state }) => state === 'free').length;
+  return <TabBar label="Section" tabs={tabs} activeId={activeSection.name} onChoose={onChoose} />;
 }

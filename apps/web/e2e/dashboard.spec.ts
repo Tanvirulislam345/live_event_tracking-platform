@@ -30,7 +30,7 @@ function getBookingRows(page: Page) {
 
 test('shows a sale in every report and finds it again', async ({ browser }) => {
   const { page: customer } = await openSeatMap(browser, { email: 'customer2@example.com' });
-  await holdSeats(customer, ['B-1', 'B-2']);
+  await holdSeats(customer, 'VIP', ['B-1', 'B-2']);
   await payWith(customer, SUCCEED);
   await expect(customer.getByText('Your booking is confirmed')).toBeVisible();
 
@@ -53,7 +53,7 @@ test('shows a sale in every report and finds it again', async ({ browser }) => {
 
 test('says why a payment did not confirm its booking', async ({ browser }) => {
   const { page: customer } = await openSeatMap(browser);
-  await holdSeats(customer, ['B-5', 'B-6']);
+  await holdSeats(customer, 'VIP', ['B-5', 'B-6']);
   const holdId = customer.url().split('/').at(-1);
 
   await customer.getByRole('button', { name: /^Pay [\d,]+ BDT$/ }).click();

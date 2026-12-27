@@ -3,14 +3,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useProfile } from '@/features/auth/use-session';
-import { formatDateTime } from '@/lib/format';
+import { EventBanner } from '@/features/events/event-banner';
 import { ConnectionStatus } from './connection-status';
 import { SeatGrid } from './seat-grid';
 import { SeatLegend } from './seat-legend';
 import { seatMapQuery } from './seat-map-query';
 import { SectionFilter } from './section-filter';
 import { SelectionSummary } from './selection-summary';
-import { Stage } from './stage';
 import { useLiveConnection } from './use-live-connection';
 import { useSeatSelection } from './use-seat-selection';
 
@@ -27,29 +26,28 @@ export function SeatMapScreen({ slug }: { slug: string }) {
 
   if (!activeSection) return <p>This event has no seats yet.</p>;
 
+  const markedSeats = selection.violations.flatMap(({ seats }) => seats);
+
   return (
     <>
       <ConnectionStatus connection={connection} />
-      <h1 className="text-xl font-semibold sm:text-2xl">{event.name}</h1>
-      <p className="mt-1 mb-5 text-muted">{formatDateTime(event.startsAt, event.timeZone)}</p>
-      <div className="gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-        <div className="space-y-4 pb-8">
-          <SectionFilter
-            sections={sections}
-            activeSection={activeSection}
-            onChoose={setSectionName}
-          />
-          <SeatLegend />
-          <Stage />
-          <SeatGrid
-            sections={sections}
-            activeSection={activeSection}
-            selected={selection.selected}
-            markedSeats={selection.violations.flatMap(({ seats }) => seats)}
-            onToggle={isCustomer ? selection.toggle : undefined}
-            onSectionFocus={setSectionName}
-          />
-        </div>
+      <EventBanner event={event} />
+      {/* Not a grid on a phone, because the summary must stick to the bottom of the whole page. */}
+      <div className="mt-4 space-y-4 lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0 lg:pb-10">
+        <SectionFilter
+          sections={sections}
+          activeSection={activeSection}
+          selected={selection.selected}
+          markedSeats={markedSeats}
+          onChoose={setSectionName}
+        />
+        <SeatLegend />
+        <SeatGrid
+          section={activeSection}
+          selected={selection.selected}
+          markedSeats={markedSeats}
+          onToggle={isCustomer ? selection.toggle : undefined}
+        />
         {isCustomer && (
           <SelectionSummary event={event} connection={connection} selection={selection} />
         )}
