@@ -31,8 +31,8 @@ The code is in `apps/api/test/answers.spec.ts`.
 | 1 Jan 2027  | B4       |         4,117 |
 | 10 Jan 2027 | B5, B6   |        28,354 |
 
-Days without a booking have a revenue of 0. **B2, B4 and B5** would land on the wrong day with UTC dates. Dhaka is 6
-hours ahead, so everything paid from 18:00 UTC belongs to the next day in Dhaka.
+Days without a booking have 0 revenue. **B2, B4 and B5** would be on the wrong day with UTC dates. Dhaka is 6 hours
+ahead of UTC, so a payment at 18:00 UTC or later is already on the next day in Dhaka.
 
 | Booking | Paid (UTC)        | Day in UTC  | Day in Dhaka |
 | ------- | ----------------- | ----------- | ------------ |
@@ -56,16 +56,16 @@ D-5, D-6, D-7 (GOLD) and H-8 (SILVER) at 10 January 2027, 00:00 in Dhaka.
 | Before rounding | 7,383.00 + 150.00 + 376.65                                            |     7,909.65 |
 | **Payable**     | rounded half-up to whole BDT                                          | **7,910.00** |
 
-**Why not STAGE15?** The coupon is valid only before 10 January 2027, 00:00 in Dhaka. B5 was held exactly at that
-moment, so it is one second too late. It would not have helped anyway: 15% of the subtotal is 1,203.75 BDT, but the
-coupon is limited to 600 BDT, which is less than the group discount of 642 BDT. Only the larger one applies.
+**Why not STAGE15?** The coupon works only before 10 January 2027, 00:00 in Dhaka. B5 was held exactly at that time, so
+the coupon was already over. It would not win anyway. 15% is 1,203.75 BDT, but the coupon gives at most 600 BDT. The
+group discount is 642 BDT and only the larger one counts.
 
 ## Q4. B2 cancels C-3 and C-4
 
-**1,821.60 BDT** is refunded, with the **50% tier**.
+**1,821.60 BDT** is refunded with the **50% tier**.
 
-The event starts on 15 January 2027, 13:00:00 UTC. The cancellation at 12 January, 13:00:01 UTC is 71 hours, 59 minutes
-and 59 seconds before it. That is one second too late for 90%.
+The event starts on 15 January 2027 at 13:00:00 UTC. The cancellation is 71 hours, 59 minutes and 59 seconds before
+that. For 90% it must be at least 72 hours, so it is one second too late.
 
 | Seat      | Price after early bird | Share of the group discount | Net price | Refund (50%) |
 | --------- | ---------------------: | --------------------------: | --------: | -----------: |
@@ -85,20 +85,19 @@ and 59 seconds before it. That is one second too late for 90%.
 
 **4 seats**, for example **C-1, C-4, C-7 and C-10**. The free seats are then 2-3, 5-6, 8-9 and 11-12.
 
-**When is a single seat blocked?** Look at the free seats side by side, a gap:
+A gap means free seats side by side:
 
-- A gap of 1 can be sold, because that seat was already alone.
-- A gap of 2 is blocked. Selling one seat leaves the other one alone.
-- A gap of 3 or more can be sold at its end, because at least 2 free seats stay together.
+- Gap of 1: it can be sold, because that seat was already alone.
+- Gap of 2: it is blocked, because one sale leaves the other seat alone.
+- Gap of 3 or more: a seat at the end can be sold, because at least 2 seats stay together.
 
-So nothing can be booked only when every gap has exactly 2 seats.
+So the row is blocked only when every gap has exactly 2 seats.
 
-**Why are 3 seats not enough?** Three sold seats make at most 4 gaps: before, between and after them. Four gaps of 2 hold 8
-free seats, but 12 - 3 = 9 seats are free. One gap must be larger than 2, so one more seat can be sold. With 4 sold
-seats, the 8 free seats fit into 4 gaps of 2.
+**Why are 3 seats not enough?** 3 sold seats make at most 4 gaps. 4 gaps of 2 have 8 free seats, but 12 - 3 = 9 seats
+are free. So one gap has 3 or more seats and one more seat can be sold. With 4 sold seats there are 8 free seats and
+they fit in 4 gaps of 2.
 
-The command also tries every possible order of sales with the real seat rule. It finds no blocked row with fewer than 4
-sales and exactly 5 arrangements with 4.
+The command also tries every order of sales with the real seat rule. It finds no blocked row with fewer than 4 sales.
 
 ## Q7. Signature of the second example
 
@@ -106,7 +105,8 @@ sales and exactly 5 arrangements with 4.
 122db64ebf4ce33508c07469890222bfa31bc97269f8592d17cc77e9f5589b88
 ```
 
-The same code gives the signature of the first example in Appendix C (`webhook-signature.spec.ts`). OpenSSL agrees:
+The same code gives the right signature for the first example in Appendix C (`webhook-signature.spec.ts`). You can check
+it with OpenSSL:
 
 ```bash
 printf '%s' '1798700300.{"event_id":"evt_1002","type":"payment.failed","payment_ref":"PAY-1002","amount":4060}' \
