@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { users } from '../src/database/schema/index.js';
+import { events, users } from '../src/database/schema/index.js';
 import { loadVenue } from '../src/database/venue/load-venue.js';
 import { readVenueFile } from '../src/database/venue/read-venue-file.js';
 import {
@@ -35,6 +35,9 @@ const ROUTES: Record<string, Access> = {
   'GET /bookings/:id': 'customer',
   'POST /bookings/:id/refund-preview': 'customer',
   'POST /bookings/:id/cancellations': 'customer',
+  'GET /events/:slug/reports/days': 'organizer',
+  'GET /events/:slug/reports/sections': 'organizer',
+  'GET /events/:slug/reports/bookings': 'organizer',
   // The signature protects the webhook and the random reference protects the pay page.
   'POST /webhooks/payment': 'everyone',
   'GET /fake-gateway/:reference': 'everyone',
@@ -153,6 +156,32 @@ describe('access control', () => {
       expect(await list(otherOrganizer)).toEqual([OTHER_EVENT]);
       expect((await readSeatMap(api, organizer, OTHER_EVENT)).status).toBe(404);
       expect((await readSeatMap(api, otherOrganizer, EVENT)).status).toBe(404);
+    });
+  });
+
+  describe('TC-20: reports', () => {
+    const RANGE = 'from=2026-12-30&to=2027-01-10';
+    const reports = Object.keys(ROUTES).filter((route) => route.includes('/reports/'));
+
+    it.each(reports)('%s answers 403 to a customer and 404 to another organizer', async (route) => {
+      const path = `${route.replace(':slug', EVENT)}?${RANGE}`;
+
+      expect((await call(path, anna)).status).toBe(403);
+      expect((await call(path, otherOrganizer)).status).toBe(404);
+      expect((await call(path, organizer)).status).toBe(200);
+    });
+  });
+
+  describe('hidden events', () => {
+    it('shows them only to their organizer', async () => {
+      await api.database.update(events).set({ isHidden: true }).where(eq(events.slug, OTHER_EVENT));
+
+      expect((await call('GET /events', anna)).text).not.toContain(OTHER_EVENT);
+      expect((await readSeatMap(api, anna, OTHER_EVENT)).status).toBe(404);
+      expect((await hold(api, anna, ['1-1'], { eventSlug: OTHER_EVENT })).status).toBe(404);
+      expect((await call('GET /events', otherOrganizer)).text).toContain(OTHER_EVENT);
+
+      await api.database.update(events).set({ isHidden: false });
     });
   });
 
