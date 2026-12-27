@@ -105,3 +105,16 @@ seat map again, which contains the current version. The server also sends the ve
 because no later message would show the gap if the last one was lost. I rejected storing the missed
 messages and sending them again, since that needs a history with a limit while the whole map has only
 158 seats.
+
+## Part F: reports
+
+### C4. Why can page 5,000 of the booking list be slow even with an index? What did I do about it?
+
+With `OFFSET` the database cannot jump to a page. For page 5,000 with 20 bookings each it walks through
+99,980 index entries, looks up the customer of each one and throws them all away. In my measurement that
+was 122,734 pages of memory and 75 ms, and it grows with every page. I use keyset pagination: the browser
+sends the payment time and the id of the last booking it has, and the query continues right after it in an
+index on event, payment time and id. Page 5,000 then reads 68 pages in 0.5 ms, the same as page 1. The id is
+part of it because two bookings can have the same payment time. The price is that there is only a next and a
+previous page and no jump to page 5,000, which I accept because the email search, the status and the dates
+find a booking faster.
