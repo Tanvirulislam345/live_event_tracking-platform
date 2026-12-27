@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col p-4 md:justify-center md:py-8">
       {/* From a tablet on, both halves share one row, so they always have the same size. */}
       <div className="grid overflow-hidden rounded-card bg-surface shadow-card md:grid-cols-2 md:grid-rows-[minmax(min-content,min(40rem,100dvh-8rem))]">
-        <div className="flex flex-col items-center justify-center gap-6 bg-brand-soft p-5 text-center md:gap-8 md:p-10">
+        <div className="flex flex-col items-center justify-center gap-6 bg-brand p-5 text-center md:gap-8 md:p-10">
           <Image
             src={guitarPlayer}
             alt=""
@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
           />
           <div className="hidden max-w-md md:block">
             <p className="text-xl font-semibold">Choose your own seats</p>
-            <p className="mt-2 text-muted">
+            <p className="mt-2">
               See which seats are free right now, hold the ones you like and pay in a few minutes.
             </p>
           </div>
