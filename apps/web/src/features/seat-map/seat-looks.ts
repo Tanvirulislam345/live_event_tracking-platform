@@ -29,7 +29,7 @@ export const SEAT_LOOKS: Record<
   sold: {
     text: 'sold',
     legend: 'Sold',
-    style: 'border-taken bg-taken text-muted',
+    style: 'border-line bg-line text-muted',
     icon: 'close',
   },
 };

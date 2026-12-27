@@ -26,21 +26,21 @@ export function StageScene({ className = '' }: { className?: string }) {
 
       {/* Light beams from the roof. */}
       <g opacity="0.85">
-        <path d="M92 40L10 232h120z" className="fill-spark" opacity="0.55" />
-        <path d="M408 40l82 192H370z" className="fill-spark" opacity="0.55" />
+        <path d="M92 40L10 232h120z" className="fill-surface" opacity="0.4" />
+        <path d="M408 40l82 192H370z" className="fill-surface" opacity="0.4" />
         <path d="M200 40l-56 192h118z" className="fill-surface" opacity="0.6" />
         <path d="M300 40l56 192H238z" className="fill-surface" opacity="0.6" />
       </g>
 
       {/* Roof, towers and stage. */}
-      <path d="M48 24h404v18H48z" className="fill-accent-strong" />
-      <path d="M56 42h16v190H56zM428 42h16v190h-16z" className="fill-accent" />
+      <path d="M48 24h404v18H48z" className="fill-ink" />
+      <path d="M56 42h16v190H56zM428 42h16v190h-16z" className="fill-ink" />
       <path
         d="M84 42h16v12H84zM192 42h16v12h-16zM292 42h16v12h-16zM400 42h16v12h-16z"
-        className="fill-ink"
+        className="fill-surface"
       />
-      <path d="M30 226h440v44H30z" className="fill-accent" />
-      <path d="M30 226h440v8H30z" className="fill-accent-strong" />
+      <path d="M30 226h440v74H30z" className="fill-surface" />
+      <path d="M30 226h440v8H30z" className="fill-ink" />
 
       {/* Drums, singer and guitar player. */}
       <g className="fill-ink">
@@ -48,7 +48,7 @@ export function StageScene({ className = '' }: { className?: string }) {
         <path d="M250 118a13 13 0 1 1 .1 0zM232 172q2-48 18-48t20 14l22-20 6 7-26 30-2 27 12 44h-12l-18-40-12 40h-12z" />
         <path d="M154 138a12 12 0 1 1 .1 0zM138 186q2-42 16-42t16 24l4 58h-12l-8-34-8 34h-12z" />
       </g>
-      <path d="M130 184l52-26 5 8-34 24q-4 16-18 10t-5-16z" className="fill-spark" />
+      <path d="M130 184l52-26 5 8-34 24q-4 16-18 10t-5-16z" className="fill-surface" />
 
       <g className="fill-ink">
         {CROWD.map(([x, y, r]) => (

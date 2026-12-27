@@ -28,7 +28,7 @@ export function PriceBreakdown({ price, coupon }: PriceBreakdownProps) {
         <Line label="Service fee" poisha={price.serviceFeePoisha} />
         <Line label="VAT" poisha={price.vatPoisha} />
         <Line label="Rounding to whole BDT" poisha={price.payablePoisha - beforeRounding} />
-        <div className="flex justify-between gap-4 border-t border-line pt-3 text-xl font-bold">
+        <div className="flex justify-between gap-4 border-t border-line pt-3 text-lg font-semibold">
           <dt>Total</dt>
           <dd className="whitespace-nowrap">{formatBdt(price.payablePoisha)}</dd>
         </div>

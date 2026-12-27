@@ -21,7 +21,7 @@ export function ErrorPanel({ error, onRetry }: ErrorPanelProps) {
       <span className="rounded-full bg-danger-soft p-3 text-danger">
         <Icon name="alert" className="size-7" />
       </span>
-      <h2 className="text-xl font-bold">
+      <h2 className="text-lg font-semibold">
         {isMissing && 'We could not find this'}
         {isForbidden && 'You cannot open this page'}
         {!isMissing && !isForbidden && 'This did not load'}

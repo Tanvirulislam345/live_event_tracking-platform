@@ -10,17 +10,20 @@ export function SiteHeader() {
   const logout = useLogout();
 
   return (
-    <header className="border-b border-line bg-surface">
+    <header className="bg-brand">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-2 px-4">
-        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2 font-bold sm:text-lg">
-          <span className="-rotate-12 rounded-lg bg-brand p-1.5">
+        <Link
+          href="/"
+          className="flex min-h-11 shrink-0 items-center gap-2 font-semibold sm:text-lg"
+        >
+          <span className="-rotate-12 rounded-lg bg-ink p-1.5 text-white">
             <Icon name="ticket" />
           </span>
           Live Events
         </Link>
         {profile && (
           <div className="flex min-w-0 items-center gap-1 text-sm">
-            <span className="hidden truncate px-2 text-muted sm:block">{profile.name}</span>
+            <span className="hidden truncate px-2 sm:block">{profile.name}</span>
             {profile.role === 'customer' && (
               <Link href="/bookings" className={buttonStyle('ghost', 'shrink-0')}>
                 My bookings

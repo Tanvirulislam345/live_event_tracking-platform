@@ -5,7 +5,7 @@ import { formatBdt } from '@/lib/format';
 export function TicketList({ seats }: { seats: BookedSeat[] }) {
   return (
     <section aria-labelledby="tickets-title">
-      <h2 id="tickets-title" className="mb-3 text-xl font-bold">
+      <h2 id="tickets-title" className="mb-3 text-lg font-semibold">
         Tickets
       </h2>
       <ul className="space-y-3">
@@ -26,9 +26,9 @@ function Ticket({ seat }: { seat: BookedSeat }) {
       className={`flex overflow-hidden rounded-2xl ${refund ? 'bg-line text-muted' : 'bg-surface shadow-card'}`}
     >
       <div
-        className={`flex w-24 shrink-0 flex-col items-center justify-center border-r-2 border-dashed px-2 py-4 ${refund ? 'border-control' : 'border-canvas bg-brand'}`}
+        className={`flex w-24 shrink-0 flex-col items-center justify-center border-r-2 border-dashed px-2 py-4 ${refund ? 'border-control' : 'border-surface bg-accent-soft text-accent-strong'}`}
       >
-        <span className={`text-2xl leading-none font-bold ${refund ? 'line-through' : ''}`}>
+        <span className={`text-lg leading-none font-semibold ${refund ? 'line-through' : ''}`}>
           {label}
         </span>
         <span className="mt-1 text-sm">{section}</span>
@@ -38,9 +38,7 @@ function Ticket({ seat }: { seat: BookedSeat }) {
           <Icon name={icon} className="size-4" />
           {text}
         </p>
-        {ticketId && !refund && (
-          <p className="mt-1 font-mono text-sm break-all text-muted">{ticketId}</p>
-        )}
+        {ticketId && !refund && <p className="mt-1 text-sm break-all text-muted">{ticketId}</p>}
       </div>
     </li>
   );

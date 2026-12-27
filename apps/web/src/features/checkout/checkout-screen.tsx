@@ -16,7 +16,7 @@ export function CheckoutScreen({ id }: { id: string }) {
 
   return (
     <div className="pb-10">
-      <h1 className="text-3xl font-bold sm:text-4xl">Checkout</h1>
+      <h1 className="text-xl font-semibold sm:text-2xl">Checkout</h1>
       <p className="mt-1 mb-5 text-muted">
         {event.name}, {formatDateTime(event.startsAt, event.timeZone)}
       </p>

@@ -19,7 +19,7 @@ export function BookingScreen({ id }: { id: string }) {
   return (
     <div className="pb-10">
       <StatusBadge status={status} />
-      <h1 className="mt-3 text-3xl leading-tight font-bold sm:text-4xl">{event.name}</h1>
+      <h1 className="mt-3 text-xl font-semibold sm:text-2xl">{event.name}</h1>
       <p className="mt-1 mb-5 text-muted">{formatDateTime(event.startsAt, event.timeZone)}</p>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-8">
         {paidAt ? (

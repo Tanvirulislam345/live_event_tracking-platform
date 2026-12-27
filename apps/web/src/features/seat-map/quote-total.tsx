@@ -19,7 +19,7 @@ export function QuoteTotal({ slug, selected, coupon }: QuoteTotalProps) {
     <div className="min-w-0">
       {data ? (
         <p
-          className={`text-2xl leading-none font-bold whitespace-nowrap transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}
+          className={`text-lg leading-none sm:text-xl font-semibold whitespace-nowrap transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}
         >
           {formatBdt(data.payablePoisha)}
         </p>

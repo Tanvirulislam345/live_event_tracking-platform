@@ -30,7 +30,7 @@ export function SeatMapScreen({ slug }: { slug: string }) {
   return (
     <>
       <ConnectionStatus connection={connection} />
-      <h1 className="text-2xl leading-tight font-bold sm:text-4xl">{event.name}</h1>
+      <h1 className="text-xl font-semibold sm:text-2xl">{event.name}</h1>
       <p className="mt-1 mb-5 text-muted">{formatDateTime(event.startsAt, event.timeZone)}</p>
       <div className="gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
         <div className="space-y-4 pb-8">

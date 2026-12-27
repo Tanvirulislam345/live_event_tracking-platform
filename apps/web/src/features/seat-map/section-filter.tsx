@@ -29,12 +29,12 @@ export const SectionFilter = memo(function SectionFilter({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChoose(section.name)}
-            className={`min-w-25 flex-1 rounded-2xl border-2 px-3 py-2.5 text-left transition-colors ${
-              isActive ? 'border-ink bg-brand' : 'border-line bg-surface'
+            className={`min-w-25 flex-1 rounded-2xl border-2 px-2 py-2.5 text-left transition-colors ${
+              isActive ? 'border-accent bg-accent-soft' : 'border-line bg-surface'
             }`}
           >
             <span className="block text-sm font-medium">{section.name}</span>
-            <span className="block text-lg leading-tight font-bold whitespace-nowrap">
+            <span className="block text-base leading-tight font-semibold whitespace-nowrap">
               {formatBdt(section.pricePoisha)}
             </span>
             <span className="block text-sm">{countFreeSeats(section)} free</span>

@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
       <StageScene className="h-52 w-full md:h-full" />
       <div className="flex flex-col bg-surface md:justify-center px-5 py-8 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
-          <h1 className="mb-6 text-4xl font-bold">Sign in</h1>
+          <h1 className="mb-6 text-2xl font-semibold">Sign in</h1>
           <LoginForm nextPath={toLocalPath(next)} />
         </div>
       </div>

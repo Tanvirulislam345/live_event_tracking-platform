@@ -16,7 +16,7 @@ export function BookingCard({ booking }: { booking: BookingSummary }) {
       className="flex flex-col gap-3 rounded-3xl border-2 border-transparent bg-surface p-5 shadow-card transition-colors hover:border-accent sm:flex-row sm:items-center sm:justify-between sm:px-6"
     >
       <div className="min-w-0">
-        <h2 className="text-xl font-bold">{event.name}</h2>
+        <h2 className="text-lg font-semibold">{event.name}</h2>
         <p className="text-muted">{formatDateTime(event.startsAt, event.timeZone)}</p>
         <p className="mt-2">
           <span className="font-semibold">{joinLabels(seats)}</span>, {formatBdt(payablePoisha)}

@@ -90,7 +90,7 @@ export function CheckoutResult({ booking, state }: CheckoutResultProps) {
       <span className={`rounded-full p-3 ${style}`}>
         <Icon name={icon} className="size-7" />
       </span>
-      <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
+      <h2 className="text-lg font-semibold sm:text-xl">{title}</h2>
       <p>{text}</p>
       {problems.map((problem) => (
         <p key={problem} className="rounded-2xl bg-canvas px-4 py-3">

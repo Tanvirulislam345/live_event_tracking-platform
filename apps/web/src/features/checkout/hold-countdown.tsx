@@ -18,7 +18,7 @@ export function HoldCountdown({ booking }: { booking: Booking }) {
         <p
           role="timer"
           aria-label="Time left to pay"
-          className={`text-5xl leading-none font-bold tabular-nums ${isLastMinute ? 'text-danger' : ''}`}
+          className={`text-2xl leading-none font-semibold tabular-nums ${isLastMinute ? 'text-danger' : ''}`}
         >
           {formatCountdown(secondsLeft)}
         </p>

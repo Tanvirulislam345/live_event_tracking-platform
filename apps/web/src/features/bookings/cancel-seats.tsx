@@ -77,7 +77,7 @@ function RefundPreview({ refund }: { refund: RefundSummary | undefined }) {
 
   return (
     <div role="status" className="rounded-2xl bg-canvas px-4 py-3">
-      <p className="text-xl font-bold">Refund {formatBdt(refund.refundPoisha)}</p>
+      <p className="text-lg font-semibold">Refund {formatBdt(refund.refundPoisha)}</p>
       <p className="text-sm text-muted">
         {refund.refundBps / 100}% of the seat price after discounts. The service fee and VAT are not
         refunded. Cancelling cannot be undone.

@@ -3,10 +3,10 @@ import { Spinner } from './spinner';
 
 const VARIANTS = {
   primary:
-    'px-5 bg-accent text-white hover:bg-accent-strong disabled:bg-taken disabled:text-muted disabled:shadow-none shadow-card',
+    'px-5 bg-accent text-white hover:bg-accent-strong disabled:bg-line disabled:text-muted disabled:shadow-none shadow-card',
   secondary: 'px-5 border border-control bg-surface text-ink hover:bg-canvas',
-  danger: 'px-5 bg-danger text-white hover:bg-danger-strong disabled:bg-taken disabled:text-muted',
-  ghost: 'px-3 text-ink hover:bg-canvas',
+  danger: 'px-5 bg-danger text-white hover:bg-danger-strong disabled:bg-line disabled:text-muted',
+  ghost: 'px-3 text-ink hover:bg-ink/5',
 };
 
 export type ButtonVariant = keyof typeof VARIANTS;

@@ -30,7 +30,7 @@ export function SeatSection({
       className={isActive ? '' : 'hidden lg:block'}
     >
       <p aria-hidden className="mb-3 hidden items-baseline justify-center gap-2 lg:flex">
-        <span className="text-lg font-bold">{name}</span>
+        <span className="text-lg font-semibold">{name}</span>
         <span className="text-muted">{formatBdt(pricePoisha)}</span>
       </p>
       {/* A row does not fit on a phone. The whole section scrolls sideways, never the page. */}
@@ -44,7 +44,7 @@ export function SeatSection({
             <div key={row.label} role="row" className="flex items-center justify-center gap-1.5">
               <span
                 role="rowheader"
-                className="sticky left-0 z-10 flex size-9 shrink-0 items-center justify-center rounded-full bg-canvas font-bold"
+                className="sticky left-0 z-10 flex size-9 shrink-0 items-center justify-center rounded-full bg-canvas font-semibold"
               >
                 {row.label}
               </span>

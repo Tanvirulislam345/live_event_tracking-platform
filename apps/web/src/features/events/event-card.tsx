@@ -18,11 +18,11 @@ export function EventCard({ event }: { event: EventSummary }) {
       <div className="flex flex-col justify-between gap-6 p-5 sm:p-8">
         <div className="flex items-start gap-4 sm:gap-5">
           <div className="shrink-0 text-center leading-none">
-            <span className="block text-5xl font-bold">{formatDay(startsAt, timeZone)}</span>
+            <span className="block text-2xl font-semibold">{formatDay(startsAt, timeZone)}</span>
             <span className="mt-1 block text-muted">{formatMonth(startsAt, timeZone)}</span>
           </div>
           <div className="border-l border-line pl-4 sm:pl-5">
-            <h2 className="text-2xl leading-tight font-bold sm:text-3xl">{name}</h2>
+            <h2 className="text-lg font-semibold sm:text-xl">{name}</h2>
             <p className="mt-2 text-muted">{formatWeekdayTime(startsAt, timeZone)}</p>
           </div>
         </div>

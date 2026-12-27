@@ -5,7 +5,7 @@ import { EventListSkeleton } from '@/features/events/event-list-skeleton';
 export default function HomePage() {
   return (
     <ProtectedPage loading={<EventListSkeleton />}>
-      <h1 className="mb-5 text-3xl font-bold sm:text-4xl">Upcoming events</h1>
+      <h1 className="mb-5 text-xl font-semibold sm:text-2xl">Upcoming events</h1>
       <EventList />
     </ProtectedPage>
   );
