@@ -15,6 +15,3 @@ next-env.d.ts
 .DS_Store
 .idea/
 .vscode/
-
-# Turns on live updates on one computer, see the README
-compose.override.yaml

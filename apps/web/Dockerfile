@@ -1,4 +1,4 @@
-# All packages and the code. compose.dev.yaml stops here.
+# All packages and the code. compose.yaml stops here to run it in watch mode.
 FROM node:22-alpine AS source
 WORKDIR /repo
 COPY package.json package-lock.json ./
