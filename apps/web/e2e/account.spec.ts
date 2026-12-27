@@ -22,6 +22,28 @@ test('opens the account menu with the keyboard and signs out', async ({ browser 
   await expect(accountButton(page)).toBeHidden();
 });
 
+test('shows and hides the password without losing it', async ({ page }) => {
+  await page.goto('/login');
+  const password = page.getByLabel('Password', { exact: true });
+  await password.fill('my secret');
+  await expect(password).toHaveAttribute('type', 'password');
+
+  await page.getByRole('button', { name: 'Show password' }).click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await expect(password).toHaveValue('my secret');
+  // It must not send the form.
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('You are not signed in')).toBeHidden();
+
+  await password.focus();
+  await page.keyboard.press('Tab');
+  const hide = page.getByRole('button', { name: 'Hide password' });
+  await expect(hide).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(password).toHaveValue('my secret');
+});
+
 test('fits the sign-in page on one screen without scrolling', async ({ page }) => {
   await page.goto('/login');
   await expect(page.getByPlaceholder('you@example.com')).toBeVisible();

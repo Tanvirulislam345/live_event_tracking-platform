@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
 import { TextField } from '@/components/ui/field';
+import { PasswordField } from '@/components/ui/password-field';
 import { getErrorMessage, hasStatus } from '@/lib/api-client';
 import { useLogin } from './use-session';
 
@@ -33,10 +34,9 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         autoComplete="username"
         required
       />
-      <TextField
+      <PasswordField
         label="Password"
         name="password"
-        type="password"
         placeholder="Your password"
         autoComplete="current-password"
         required

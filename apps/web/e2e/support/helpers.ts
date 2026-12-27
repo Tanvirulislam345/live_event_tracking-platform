@@ -22,7 +22,7 @@ export async function openPage(browser: Browser, options: VisitOptions = {}) {
 
   await page.goto(options.path ?? EVENT_PATH);
   await page.getByLabel('Email').fill(options.email ?? 'customer@example.com');
-  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   return { page, context };

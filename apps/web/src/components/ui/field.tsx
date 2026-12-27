@@ -23,9 +23,11 @@ function Field({ label, isLabelHidden, children }: LabelProps & { children: Reac
 interface TextFieldProps extends ComponentProps<'input'>, LabelProps {
   /** Shown inside the field, before the text. */
   icon?: IconName;
+  /** A small button inside the field, after the text. */
+  action?: ReactNode;
 }
 
-export function TextField({ label, isLabelHidden, icon, ...props }: TextFieldProps) {
+export function TextField({ label, isLabelHidden, icon, action, ...props }: TextFieldProps) {
   return (
     <Field label={label} isLabelHidden={isLabelHidden}>
       <span className="relative block">
@@ -35,7 +37,11 @@ export function TextField({ label, isLabelHidden, icon, ...props }: TextFieldPro
             className="pointer-events-none absolute top-3.5 left-3 size-5 text-muted"
           />
         )}
-        <input className={`${CONTROL_STYLE} ${icon ? 'pl-10' : ''}`} {...props} />
+        <input
+          className={`${CONTROL_STYLE} ${icon ? 'pl-10' : ''} ${action ? 'pr-12' : ''}`}
+          {...props}
+        />
+        {action && <span className="absolute inset-y-0 right-0.5 flex items-center">{action}</span>}
       </span>
     </Field>
   );

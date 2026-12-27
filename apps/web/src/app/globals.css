@@ -101,6 +101,11 @@
     outline-offset: 2px;
   }
 
+  /* Edge adds its own button to show a password. Ours works in every browser. */
+  ::-ms-reveal {
+    display: none;
+  }
+
   /* A thin scrollbar everywhere. Firefox knows only the second way. */
   ::-webkit-scrollbar {
     width: 6px;
