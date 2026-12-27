@@ -96,6 +96,19 @@ until the hold ends.
 
 ## Part D: live seat map
 
+### D5. How does a customer find good seats on a small phone?
+
+The price comes first. Three buttons at the top show each section with its price and its free seats,
+and the map shows only the chosen section. Every seat is a 44 px button, so a long row scrolls
+sideways while the row letter stays in place. The chosen seats, the total and the Hold button stay at
+the bottom of the screen. Each state has its own icon and a spoken name, so nobody depends on the
+colour. I also tried the whole hall on one phone screen and dropped it, because the 15 seats of a
+SILVER row left only 18 px for each seat, which is hard to read and easy to tap wrong.
+
+| Phone                                                                     | Desktop                                                                       |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| <img src="docs/seat-map-phone.png" alt="Seat map on a phone" width="240"> | <img src="docs/seat-map-desktop.png" alt="Seat map on a desktop" width="560"> |
+
 ### D6. A browser misses 20 messages while its network is down. How does it notice and how does it catch up?
 
 Each event has a version number. Every seat change raises it by one in the same transaction and the
