@@ -82,6 +82,26 @@ the result every 2 seconds.
   still be sold and the maps correct themselves within 5 seconds.
 - The worker ends expired holds every second, so open maps show the seats as free. Selling does not wait for it.
 
+## Reports
+
+Only the organizer of the event can read them. `from` and `to` are days in the time zone of the event and both are
+included. A range can have at most 366 days.
+
+- `GET /events/:slug/reports/days?from=2026-12-30&to=2027-01-15` returns bookings, revenue (payable) and refunds for
+  every day, also for days without sales. A refund belongs to the day of the cancellation.
+- `GET /events/:slug/reports/sections` returns the seats sold and the occupancy of each section for bookings paid in
+  the range. Cancelled seats do not count.
+- `GET /events/:slug/reports/bookings` lists the paid bookings, newest first. Optional: `email` (a part is enough),
+  `status`, `limit` (up to 100) and `cursor`, which is the `nextCursor` of the page before.
+
+To try them with 200,000 paid bookings, create the large test event. It takes about a minute and customers cannot see it:
+
+```bash
+docker compose run --rm db-setup node dist/database/commands/seed-large-event.js
+```
+
+`PERFORMANCE.md` shows the measurements.
+
 ## Load a different venue
 
 Put a JSON file in `apps/api/venues/` (copy an existing one as a start), then:
