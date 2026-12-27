@@ -4,14 +4,19 @@ export const EVENT_PATH = '/events/dhaka-winter-concert';
 /** Its holds last only one minute in these tests. */
 export const SHORT_HOLD_PATH = '/events/chattogram-theatre-night';
 export const PHONE = { width: 360, height: 740 };
+/** Presses only the first button of the fake gateway and not the two longer ones. */
+export const SUCCEED = /^Succeed$/;
 
 const PASSWORD = 'test-password';
 
-/** Opens the seat map in its own browser profile, like a second customer on another device. */
-export async function openSeatMap(
-  browser: Browser,
-  options: { email?: string; path?: string; viewport?: { width: number; height: number } } = {},
-) {
+interface VisitOptions {
+  email?: string;
+  path?: string;
+  viewport?: { width: number; height: number };
+}
+
+/** Signs in with its own browser profile, like another person on another device. */
+export async function openPage(browser: Browser, options: VisitOptions = {}) {
   const context = await browser.newContext({ viewport: options.viewport });
   const page = await context.newPage();
 
@@ -19,9 +24,14 @@ export async function openSeatMap(
   await page.getByLabel('Email').fill(options.email ?? 'customer@example.com');
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('grid', { name: 'Seats' })).toBeVisible();
 
   return { page, context };
+}
+
+export async function openSeatMap(browser: Browser, options?: VisitOptions) {
+  const visit = await openPage(browser, options);
+  await expect(visit.page.getByRole('grid', { name: 'Seats' })).toBeVisible();
+  return visit;
 }
 
 /** The name is what a screen reader says, so the state is tested without looking at colours. */

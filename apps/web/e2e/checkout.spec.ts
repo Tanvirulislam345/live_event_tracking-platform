@@ -1,7 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { holdSeats, openSeatMap, payWith, PHONE, seat, SHORT_HOLD_PATH } from './support/helpers';
+import {
+  holdSeats,
+  openSeatMap,
+  payWith,
+  PHONE,
+  seat,
+  SHORT_HOLD_PATH,
+  SUCCEED,
+} from './support/helpers';
 
-const SUCCEED = /^Succeed$/;
 const SUCCEED_LATE = /^Succeed but send the webhook after/;
 /** A test that waits for a 1-minute hold to end. */
 const LONG_TEST_MS = 150_000;
