@@ -2,6 +2,17 @@
 
 Seat holds, pricing, payments, live updates and reports.
 
+<p>
+  <img src="docs/seat-map-desktop.png" alt="Seat map on a desktop" height="420">
+  <img src="docs/seat-map-phone.png" alt="Seat map on a phone" height="420">
+</p>
+
+| File             | What it holds                                              |
+| ---------------- | ---------------------------------------------------------- |
+| `DECISIONS.md`   | The answers to C1 to C4 and D1 to D7                       |
+| `ANSWERS.md`     | The answers to Q1 to Q7, printed by `npm run answers`      |
+| `PERFORMANCE.md` | The slowest report query before and after the optimization |
+
 ## Start everything
 
 1. Create your own settings file and fill in the values. The comments in it explain each one.
@@ -43,6 +54,154 @@ package, a config file or a migration. The other steps of both Dockerfiles build
 | Organizer       | `organizer@example.com` |
 
 The password of all three is the `SEED_USER_PASSWORD` you set in `.env`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  browser["Browser"]
+  web["Web<br/>Next.js"]
+  api["API<br/>NestJS"]
+  worker["Worker<br/>NestJS"]
+  postgres[("PostgreSQL")]
+  redis[("Redis")]
+
+  browser -->|pages| web
+  browser <-->|REST and WebSocket| api
+  api -->|bookings, payments, reports| postgres
+  api <-->|jobs, seat changes, hold limit| redis
+  worker <-->|jobs, seat changes| redis
+  worker -->|tickets, expired holds| postgres
+  worker -->|signed webhooks of the fake gateway| api
+```
+
+- **PostgreSQL decides who owns a seat.** Row locks and unique indexes work the same with one API server or ten.
+- **Redis only carries messages.** It holds the jobs, passes seat changes to every API server and counts the holds of
+  each account. Losing it never loses a payment, because the worker looks for paid bookings without tickets.
+- **The worker does what no customer waits for:** it creates tickets, ends expired holds and sends the webhooks of the
+  fake gateway.
+- **The rules are plain functions.** The seat rules, the prices and the refunds use no database and no clock, so the
+  tests call them directly.
+
+The way of one booking:
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant P as PostgreSQL
+  participant W as Worker
+
+  B->>A: Hold E-5 and E-6
+  A->>P: Lock row E, check the rules, save the hold and its price
+  A-->>B: Hold with its end time
+  B->>A: Pay on the fake gateway page
+  W->>A: Signed webhook
+  A->>P: Save the event, the payment and the paid booking together
+  W->>P: Create one ticket per seat
+  B->>A: Ask for the result
+  A-->>B: Booking with tickets
+```
+
+## Database
+
+Money is stored in whole poisha (1 BDT = 100 poisha) and percentages in basis points (2.5% = 250).
+
+```mermaid
+erDiagram
+  users ||--o{ events : organizes
+  users ||--o{ bookings : makes
+  events ||--o{ sections : has
+  events ||--o{ promotions : offers
+  events ||--o{ refund_tiers : has
+  events ||--o{ bookings : receives
+  sections ||--o{ seat_rows : has
+  sections ||--o{ promotion_sections : "is in"
+  promotions ||--o{ promotion_sections : "applies to"
+  seat_rows ||--o{ seats : has
+  seats ||--o{ booking_seats : "is booked as"
+  bookings ||--o{ booking_seats : contains
+  bookings ||--o{ payments : "is paid by"
+  booking_seats ||--o| tickets : gets
+  booking_seats ||--o| refunds : gets
+
+  events {
+    text slug
+    timestamptz starts_at
+    text time_zone
+    int max_seats_per_booking
+    int hold_minutes
+    int seat_map_version
+  }
+  sections {
+    text name
+    int price_poisha
+  }
+  promotions {
+    enum scope
+    int discount_bps
+    timestamptz ends_at
+    text coupon_code
+  }
+  bookings {
+    enum status
+    timestamptz expires_at
+    timestamptz paid_at
+    text idempotency_key
+    int payable_poisha
+  }
+  booking_seats {
+    int net_poisha
+    timestamptz released_at
+  }
+  payments {
+    text reference
+    enum status
+    text problem
+  }
+  refunds {
+    int refund_bps
+    int amount_poisha
+  }
+```
+
+The diagram shows only the most important columns. `webhook_events` stands alone on purpose: it keeps every verified
+webhook, also one with an unknown payment reference. The full schema is in `apps/api/src/database/schema/`.
+
+### Constraints
+
+| Table                | Rule                                                                            | What it prevents                                    |
+| -------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `booking_seats`      | One row per `seat_id` where `released_at` is empty                              | Selling a seat twice                                |
+| `booking_seats`      | Unique `booking_id`, `seat_id`                                                  | The same seat twice in one booking                  |
+| `bookings`           | Unique `customer_id`, `idempotency_key`                                         | Two holds from one repeated request                 |
+| `bookings`           | `paid_at` is set exactly when the status is paid, partly cancelled or cancelled | A paid booking without a time or the opposite       |
+| `bookings`           | Payable is whole BDT and subtotal is gross minus the seat discount              | A price that does not add up                        |
+| `bookings`           | `expires_at` is after `created_at`                                              | A hold that ends before it starts                   |
+| `payments`           | One `SUCCEEDED` and one `PENDING` payment per booking                           | Counting a payment twice                            |
+| `payments`           | Unique `reference`                                                              | A webhook that fits two payments                    |
+| `payments`           | `problem` is set exactly for a wrong amount or a refund due                     | A problem without a reason                          |
+| `tickets`, `refunds` | Unique `booking_seat_id`                                                        | Two tickets or two refunds for one seat             |
+| `seat_rows`          | Unique `event_id`, `label` and its section belongs to the same event            | Two rows with one name or a row in a wrong event    |
+| `seats`              | Unique `row_id`, `number`                                                       | Two seats with one name                             |
+| `promotions`         | Unique `event_id`, `priority` and unique `event_id`, `coupon_code`              | A tie without a winner or two coupons with one code |
+| `refund_tiers`       | Unique `event_id`, `min_hours_before`                                           | Two percentages for the same moment                 |
+| `users`              | Unique `email`, always lower case                                               | Two accounts with one address                       |
+
+Checks also keep every percentage between 0% and 100% and every price at zero or more.
+
+### Indexes
+
+PostgreSQL creates an index for every unique rule above. These are added for reading:
+
+| Index                                         | Used for                                                      |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| `bookings (event_id, paid_at, id)`, only paid | Reports by date and the pages of the booking list             |
+| `bookings (expires_at)`, only held            | The worker that ends expired holds every second               |
+| `payments (id)`, only with a problem          | The list of payment problems                                  |
+| `webhook_events (event_id)`                   | Finding every delivery of one event                           |
+| `webhook_events (payment_reference)`          | Finding every event of one payment                            |
+| Foreign keys such as `payments (booking_id)`  | Joins, because PostgreSQL does not index a foreign key itself |
 
 ## Sign-in
 
@@ -151,3 +310,31 @@ npm test -w api
 ```bash
 npm test -w web
 ```
+
+## Trade-offs
+
+- **Locking the whole row is slower than locking seats.** Two customers in the same row wait for each other for a few
+  milliseconds. Only this keeps the lonely seat rule correct (C1).
+- **Prices are saved with the booking.** The data is stored twice, but a later price change never changes an old booking.
+- **A browser that missed a message loads the whole map.** This sends more data than a history of changes but needs much
+  less code (D6).
+- **The booking list has no page numbers.** It goes only forward and back. Every page is equally fast (C4).
+- **Reports read the live tables.** The numbers are always current. With far more bookings I would add a daily summary.
+- **The web app loads its data in the browser.** The API checks every permission in one place, but a page shows a
+  skeleton first.
+- **Docker Compose starts the development mode.** Code changes appear at once, but the first page is slower than in a
+  build for a real server.
+
+## What is unfinished
+
+- **`REVIEW.md` (Part G) is missing.** The code of Appendix D is not reviewed.
+- **No real money moves.** A refund is calculated, saved and shown, but no gateway pays it out. The organizer sees the
+  payments that need a refund and has to handle them.
+- **There is no sign-up or password reset.** The accounts come from the seed command.
+- **Sign-in attempts are not limited.** Only holds are limited, as the brief asks. A real site needs both.
+- **Tickets are shown on the booking page** and are not sent by email.
+- **The optional extras are not built:** a live demo and a waiting list.
+
+## Time spent
+
+TODO: real hours
