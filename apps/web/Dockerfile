@@ -1,9 +1,12 @@
-FROM node:22-alpine AS build
+# All packages and the code. compose.dev.yaml stops here.
+FROM node:22-alpine AS source
 WORKDIR /repo
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace web
 COPY apps/web apps/web
+
+FROM source AS build
 # Next.js writes NEXT_PUBLIC_ values into the browser code at build time.
 ARG NEXT_PUBLIC_API_URL
 RUN npm run build --workspace web

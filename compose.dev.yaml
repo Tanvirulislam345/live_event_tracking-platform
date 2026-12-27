@@ -1,0 +1,30 @@
+# Live updates while writing code. The README shows how to turn them on.
+# It changes only the services below. Everything else comes from compose.yaml.
+# Each container sees the src folder of this computer and restarts or refreshes after every change.
+
+x-api-dev: &api-dev
+  build:
+    target: source
+  working_dir: /repo/apps/api
+  volumes: ['./apps/api/src:/repo/apps/api/src:ro']
+
+services:
+  api:
+    <<: *api-dev
+    image: ticketing-dev-api
+    command: ['npx', 'nest', 'start', '--watch']
+
+  worker:
+    <<: *api-dev
+    image: ticketing-dev-worker
+    command: ['npx', 'nest', 'start', '--watch', '--entryFile', 'worker']
+
+  web:
+    build:
+      target: source
+    image: ticketing-dev-web
+    command: ['npx', 'next', 'dev']
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000}
+    volumes: ['./apps/web/src:/repo/apps/web/src:ro']
+    working_dir: /repo/apps/web

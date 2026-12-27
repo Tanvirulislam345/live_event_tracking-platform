@@ -28,6 +28,21 @@ B6. Running it again keeps the venue and the bookings as they are and gives the 
 current password from `.env`. The six bookings belong to `customer@example.com`. Their dates come from
 the brief, so they are between 30 December 2026 and 10 January 2027.
 
+## Work on the code
+
+`docker compose up` runs the finished build, so it shows a code change only after `--build`. To see changes by
+themselves, turn on live updates once on your computer:
+
+```bash
+ln -s compose.dev.yaml compose.override.yaml
+```
+
+Docker Compose reads `compose.override.yaml` by itself, so from then on `docker compose up` is enough. A change in
+`apps/web/src` appears in the open page at once. A change in `apps/api/src` restarts the API and the worker by itself.
+Add `--build` only after changing a package, a config file or a migration.
+
+To run the finished build again, use `docker compose -f compose.yaml up --build`.
+
 ## Test accounts
 
 | Role            | Email                   |

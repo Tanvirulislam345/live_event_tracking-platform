@@ -6,7 +6,6 @@ x-api: &api
   build:
     context: .
     dockerfile: apps/api/Dockerfile
-  image: ticketing-api
   environment: &api-environment
     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     # Address inside the Docker network. It holds no password.
