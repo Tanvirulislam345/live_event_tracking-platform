@@ -329,7 +329,8 @@ GitHub Actions runs the same checks on every push (`.github/workflows/checks.yml
 
 ## What is unfinished
 
-- **`REVIEW.md` (Part G) is missing.** The code of Appendix D is not reviewed.
+- **`REVIEW.md` (Part G) is missing.** The code is Python with Django, which I do not work with, so I left it out instead
+  of handing in a review I cannot stand behind.
 - **No real money moves.** A refund is calculated, saved and shown, but no gateway pays it out. The organizer sees the
   payments that need a refund and has to handle them.
 - **There is no sign-up or password reset.** The accounts come from the seed command.
