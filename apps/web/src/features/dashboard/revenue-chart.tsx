@@ -1,7 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useState, type PointerEvent } from 'react';
+import { Money } from '@/components/ui/money';
 import type { DaySales } from '@/lib/api-types';
-import { countBookings, formatBdt, formatCalendarDay, formatCompact } from '@/lib/format';
+import { countBookings, formatCalendarDay, formatCompact } from '@/lib/format';
 import type { DateRange } from './date-range';
 import { daysQuery } from './report-queries';
 import { roundUp } from './round-up';
@@ -72,11 +73,17 @@ export function RevenueChart({ slug, range }: { slug: string; range: DateRange }
 function DaySummary({ day, isBest }: { day: DaySales; isBest: boolean }) {
   return (
     <div>
-      <p className="text-lg font-semibold">{formatBdt(day.revenuePoisha)}</p>
+      <p className="text-lg font-semibold">
+        <Money poisha={day.revenuePoisha} />
+      </p>
       <p className="text-sm text-muted">
         {isBest && 'Best day: '}
         {formatCalendarDay(day.date)}, {countBookings(day.bookings)}
-        {day.refundPoisha > 0 && `, refunds ${formatBdt(day.refundPoisha)}`}
+        {day.refundPoisha > 0 && (
+          <>
+            , refunds <Money poisha={day.refundPoisha} />
+          </>
+        )}
       </p>
     </div>
   );
@@ -106,8 +113,12 @@ function DayTable({ days }: { days: DaySales[] }) {
                   {formatCalendarDay(date)}
                 </th>
                 <td className="py-2 pl-4">{bookings.toLocaleString('en-GB')}</td>
-                <td className="py-2 pl-4">{formatBdt(revenuePoisha)}</td>
-                <td className="py-2 pl-4">{formatBdt(refundPoisha)}</td>
+                <td className="py-2 pl-4">
+                  <Money poisha={revenuePoisha} />
+                </td>
+                <td className="py-2 pl-4">
+                  <Money poisha={refundPoisha} />
+                </td>
               </tr>
             ))}
           </tbody>

@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { TextField } from '@/components/ui/field';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { countDays, getRangeUntil, MAX_DAYS, type DateRange } from './date-range';
 
+/** The id is the number of days. */
 const PRESETS = [
-  { label: '30 days', days: 30 },
-  { label: '90 days', days: 90 },
-  { label: '1 year', days: 365 },
+  { id: '30', content: '30 days' },
+  { id: '90', content: '90 days' },
+  { id: '365', content: '1 year' },
 ];
 
 interface DateRangeFilterProps {
@@ -17,9 +18,13 @@ interface DateRangeFilterProps {
   onChange: (range: DateRange) => void;
 }
 
-/** The time that every report below uses. */
+/** The time that both tabs of the dashboard use. */
 export function DateRangeFilter({ range, eventDay, timeZone, onChange }: DateRangeFilterProps) {
   const [hasError, setHasError] = useState(false);
+  const activePreset = PRESETS.find(({ id }) => {
+    const preset = getRangeUntil(eventDay, Number(id));
+    return preset.from === range.from && preset.to === range.to;
+  });
 
   function choose(next: DateRange) {
     const days = countDays(next);
@@ -36,41 +41,24 @@ export function DateRangeFilter({ range, eventDay, timeZone, onChange }: DateRan
 
   return (
     <Card aria-label="Days to show">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="mb-1.5 font-medium">Until the day of the event</p>
-          <div className="flex flex-wrap gap-2">
-            {PRESETS.map(({ label, days }) => {
-              const preset = getRangeUntil(eventDay, days);
-              const isActive = preset.from === range.from && preset.to === range.to;
-
-              return (
-                <button
-                  key={days}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => choose(preset)}
-                  className={`min-h-12 rounded-control border px-4 font-medium transition-colors ${
-                    isActive
-                      ? 'border-accent bg-accent-soft text-accent-strong'
-                      : 'border-control hover:bg-canvas'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <SegmentedControl
+          label="Days until the event"
+          options={PRESETS}
+          activeId={activePreset?.id}
+          onChoose={(id) => choose(getRangeUntil(eventDay, Number(id)))}
+        />
         {/* The key fills in the new days after a tap on one of the buttons. */}
         <form
           key={`${range.from} ${range.to}`}
           onSubmit={handleSubmit}
-          className="grid grid-cols-2 items-end gap-2 sm:flex"
+          className="flex flex-col gap-3 sm:flex-row"
         >
-          <TextField label="From" name="from" type="date" defaultValue={range.from} required />
-          <TextField label="To" name="to" type="date" defaultValue={range.to} required />
-          <Button type="submit" variant="secondary" className="col-span-2 min-h-12">
+          <div className="flex flex-1 flex-col divide-y divide-line rounded-control border border-control focus-within:border-ink sm:flex-row sm:divide-x sm:divide-y-0">
+            <DayField label="From" name="from" defaultValue={range.from} />
+            <DayField label="To" name="to" defaultValue={range.to} />
+          </div>
+          <Button type="submit" className="min-h-12">
             Show
           </Button>
         </form>
@@ -80,7 +68,30 @@ export function DateRangeFilter({ range, eventDay, timeZone, onChange }: DateRan
           The first day must be before the last one and the time can be at most {MAX_DAYS} days.
         </p>
       )}
-      <p className="mt-3 text-sm text-muted">Each day begins at midnight in {timeZone}.</p>
+      <p className="mt-3 text-sm text-muted">
+        The buttons count back from the day of the event. Each day begins at midnight in {timeZone}.
+      </p>
     </Card>
+  );
+}
+
+interface DayFieldProps {
+  label: string;
+  name: string;
+  defaultValue: string;
+}
+
+/** Without a border of its own, because both days share one box. */
+function DayField({ label, ...props }: DayFieldProps) {
+  return (
+    <label className="flex min-h-12 flex-1 items-center gap-3 px-3">
+      <span className="w-10 text-sm text-muted sm:w-auto">{label}</span>
+      <input
+        type="date"
+        required
+        className="min-w-0 flex-1 bg-transparent font-medium outline-none"
+        {...props}
+      />
+    </label>
   );
 }

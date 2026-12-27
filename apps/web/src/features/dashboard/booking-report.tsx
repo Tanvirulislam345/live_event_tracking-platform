@@ -2,13 +2,17 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { SelectField, TextField } from '@/components/ui/field';
+import { Money } from '@/components/ui/money';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/features/bookings/status-badge';
 import type { PaidBooking } from '@/lib/api-types';
-import { formatBdt, formatShortDateTime } from '@/lib/format';
+import { formatShortDateTime } from '@/lib/format';
 import { ReportCard } from './report-card';
 import { bookingsPageQuery } from './report-queries';
 import type { DashboardFilters } from './use-dashboard-filters';
+
+/** The same columns for the headings and for every booking. */
+const COLUMNS = 'gap-x-4 sm:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_6.5rem_10.5rem] lg:gap-x-6';
 
 interface BookingReportProps {
   slug: string;
@@ -20,13 +24,15 @@ interface BookingReportProps {
 export function BookingReport(props: BookingReportProps) {
   return (
     <ReportCard title="Paid bookings" loading={<Skeleton className="h-96" />}>
-      <BookingFilter onChange={props.onChange} />
+      <BookingFilter filters={props.filters} onChange={props.onChange} />
       <BookingPage {...props} />
     </ReportCard>
   );
 }
 
-function BookingFilter({ onChange }: Pick<BookingReportProps, 'onChange'>) {
+type BookingFilterProps = Pick<BookingReportProps, 'filters' | 'onChange'>;
+
+function BookingFilter({ filters, onChange }: BookingFilterProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -36,22 +42,27 @@ function BookingFilter({ onChange }: Pick<BookingReportProps, 'onChange'>) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-2 grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_13rem_auto]"
+      className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem_auto]"
     >
       <TextField
         label="Email"
+        isLabelHidden
+        icon="search"
+        defaultValue={filters.email}
         name="email"
         type="search"
-        placeholder="A part is enough"
+        placeholder="Search by email"
         maxLength={200}
         autoComplete="off"
       />
       <SelectField
         label="Status"
+        isLabelHidden
+        defaultValue={filters.status}
         name="status"
         onChange={(event) => event.currentTarget.form?.requestSubmit()}
       >
-        <option value="">All</option>
+        <option value="">All statuses</option>
         <option value="PAID">Confirmed</option>
         <option value="PARTIALLY_CANCELLED">Partly cancelled</option>
         <option value="CANCELLED">Cancelled</option>
@@ -71,6 +82,17 @@ function BookingPage({ slug, timeZone, filters, onChange }: BookingReportProps) 
     <>
       {bookings.length === 0 && (
         <p className="py-8 text-center text-muted">No booking fits these days and this search.</p>
+      )}
+      {bookings.length > 0 && (
+        <div
+          aria-hidden
+          className={`hidden rounded-control bg-canvas px-3 py-2 text-sm font-medium text-muted sm:grid ${COLUMNS}`}
+        >
+          <span>Customer</span>
+          <span>Seats</span>
+          <span className="text-right">Paid</span>
+          <span className="text-right">Status</span>
+        </div>
       )}
       <ul aria-label="Bookings" className="divide-y divide-line">
         {bookings.map((booking) => (
@@ -107,21 +129,30 @@ function BookingRow({ booking, timeZone }: { booking: PaidBooking; timeZone: str
   const { paidAt, status, customerEmail, payablePoisha, seats, refundPoisha } = booking;
 
   return (
-    <li className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_11rem] sm:items-center">
+    <li className={`grid gap-y-2 py-4 sm:items-center sm:px-3 ${COLUMNS}`}>
       <div className="min-w-0">
         <p className="font-medium wrap-anywhere">{customerEmail}</p>
         <p className="text-sm text-muted">{formatShortDateTime(paidAt, timeZone)}</p>
       </div>
-      <ul aria-label="Seats" className="flex flex-wrap gap-x-2">
+      <ul aria-label="Seats" className="flex flex-wrap gap-1.5">
         {seats.map((label) => (
-          <li key={label} className="whitespace-nowrap">
+          <li
+            key={label}
+            className="rounded-md bg-canvas px-2 py-0.5 text-sm font-medium whitespace-nowrap"
+          >
             {label}
           </li>
         ))}
       </ul>
       <div className="sm:text-right">
-        <p className="font-semibold">{formatBdt(payablePoisha)}</p>
-        {refundPoisha > 0 && <p className="text-sm text-muted">Refund {formatBdt(refundPoisha)}</p>}
+        <p className="font-semibold">
+          <Money poisha={payablePoisha} />
+        </p>
+        {refundPoisha > 0 && (
+          <p className="text-sm text-muted">
+            Refund <Money poisha={refundPoisha} />
+          </p>
+        )}
       </div>
       <div className="sm:text-right">
         <StatusBadge status={status} />

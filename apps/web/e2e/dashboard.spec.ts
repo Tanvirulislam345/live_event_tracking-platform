@@ -24,6 +24,8 @@ async function openDashboard(browser: Browser, viewport?: typeof PHONE) {
   return page;
 }
 
+const openBookings = (page: Page) => page.getByRole('button', { name: 'Paid bookings' }).click();
+
 function getBookingRows(page: Page) {
   return page.getByRole('list', { name: 'Bookings' }).locator(':scope > li');
 }
@@ -41,6 +43,7 @@ test('shows a sale in every report and finds it again', async ({ browser }) => {
   await page.getByText('Show as a table').click();
   await expect(page.getByRole('row').nth(1)).toContainText(/[\d,]+ BDT/);
 
+  await openBookings(page);
   await page.getByLabel('Email').fill('CUSTOMER2@');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(getBookingRows(page).filter({ hasText: 'B-1' })).toContainText('Confirmed');
@@ -67,6 +70,16 @@ test('says why a payment did not confirm its booking', async ({ browser }) => {
   const problems = page.getByRole('region', { name: 'Payments that need a check' });
   await expect(problems).toContainText('The seats were given back before the payment came.');
   await expect(problems).toContainText('Refund due');
+
+  // On a desktop it stands beside the chart and above the sections.
+  const getBox = async (name: string) =>
+    (await page.getByRole('region', { name }).boundingBox()) ?? { x: 0, y: 0 };
+  const chart = await getBox('Revenue by day');
+  const check = await getBox('Payments that need a check');
+  const sections = await getBox('Seats sold by section');
+  expect(check.x).toBeGreaterThan(chart.x);
+  expect(check.x).toBe(sections.x);
+  expect(check.y).toBeLessThan(sections.y);
 });
 
 test('goes through the pages and starts again after a new search', async ({ browser }) => {
@@ -98,6 +111,8 @@ test('goes through the pages and starts again after a new search', async ({ brow
         : createPage('first@example.com', 'after-first'),
     });
   });
+  await openBookings(page);
+  // The tab is part of the address, so it is still open afterwards.
   await page.reload();
 
   const pages = page.getByRole('navigation', { name: 'Pages of bookings' });
@@ -144,7 +159,11 @@ test('opens from the list of events and fits a phone', async ({ browser }) => {
 
   await page.getByRole('link', { name: /Dhaka Winter Concert/ }).click();
   await expect(page).toHaveURL(DASHBOARD_PATH);
-  await expect(page.getByRole('region', { name: 'Paid bookings' })).toBeVisible();
+  const getPageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+  await expect(page.getByRole('region', { name: 'Seats sold by section' })).toContainText('VIP');
+  expect(await getPageWidth()).toBe(PHONE.width);
+
+  await openBookings(page);
   await expect(page.getByRole('list', { name: 'Bookings' })).toBeAttached();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
+  expect(await getPageWidth()).toBe(PHONE.width);
 });

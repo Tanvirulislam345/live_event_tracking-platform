@@ -1,7 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
-import { formatBdt, formatShortDateTime } from '@/lib/format';
+import { Money } from '@/components/ui/money';
+import { formatShortDateTime } from '@/lib/format';
 import { paymentProblemsQuery } from './report-queries';
 
 /** Money that did not confirm a booking and why. It is there for every day, not only the chosen. */
@@ -22,23 +23,18 @@ export function PaymentProblemList({ slug, timeZone }: { slug: string; timeZone:
     <ul
       tabIndex={0}
       aria-label="Payments"
-      className="max-h-80 divide-y divide-line overflow-y-auto"
+      className="-mr-2 max-h-80 divide-y divide-line overflow-y-auto pr-2"
     >
       {problems.map(({ id, status, problem, startedAt, customerEmail, payablePoisha }) => (
-        <li
-          key={id}
-          className="flex flex-col items-start gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:justify-between sm:gap-6"
-        >
-          <div className="min-w-0">
-            <p className="font-medium">{problem}</p>
-            <p className="text-sm wrap-anywhere text-muted">
-              {customerEmail}, booking of {formatBdt(payablePoisha)}, payment started{' '}
-              {formatShortDateTime(startedAt, timeZone)}
-            </p>
-          </div>
+        <li key={id} className="space-y-1.5 py-4 first:pt-0 last:pb-0">
           <Badge tone="bad" icon="alert">
             {status === 'REFUND_DUE' ? 'Refund due' : 'Wrong amount'}
           </Badge>
+          <p className="font-medium">{problem}</p>
+          <p className="text-sm wrap-anywhere text-muted">
+            {customerEmail}, booking of <Money poisha={payablePoisha} />, payment started{' '}
+            {formatShortDateTime(startedAt, timeZone)}
+          </p>
         </li>
       ))}
     </ul>
