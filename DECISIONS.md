@@ -131,3 +131,18 @@ index on event, payment time and id. Page 5,000 then reads 68 pages in 0.5 ms, t
 part of it because two bookings can have the same payment time. The price is that there is only a next and a
 previous page and no jump to page 5,000, which I accept because the email search, the status and the dates
 find a booking faster.
+
+### D7. 20,000 people open the seat map in the same minute. What breaks first and what would I change?
+
+That is 333 people per second. Sign-in breaks first, because checking a password is slow on purpose: one API server
+managed 129 sign-ins per second on my computer. The seat map is next, since opening it loads the map twice. That makes
+667 loads per second. One server reached about 1,000 when it did nothing else. Holds are not the first problem,
+because the hall has only 158 seats and the database keeps them correct at any speed. I would change this, in this order:
+
+1. **Run more API servers behind a load balancer.** This needs no code change, because the sign-in is in the cookie and
+   Redis already passes seat changes to every server.
+2. **Keep the seat map in Redis for each version.** Most visitors then get the same ready answer and PostgreSQL builds it
+   once per change.
+3. **Add a waiting room.** It lets people in a few hundred at a time, because 20,000 people cannot buy 158 seats anyway.
+4. **Collect seat changes for a quarter of a second before sending them.** Without this, 100 changes in a second mean 2
+   million messages to 20,000 open maps.
