@@ -9,6 +9,7 @@ import { CancellationsModule } from './modules/cancellations/cancellations.modul
 import { FakeGatewayModule } from './modules/fake-gateway/fake-gateway.module.js';
 import { HoldsModule } from './modules/holds/holds.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { SeatMapModule } from './modules/seat-map/seat-map.module.js';
 import { RedisModule } from './redis/redis.module.js';
 
@@ -27,6 +28,7 @@ import { RedisModule } from './redis/redis.module.js';
     BookingsModule,
     CancellationsModule,
     SeatMapModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}
