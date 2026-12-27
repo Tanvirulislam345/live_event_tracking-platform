@@ -23,7 +23,7 @@ function Ticket({ seat }: { seat: BookedSeat }) {
 
   return (
     <li
-      className={`flex overflow-hidden rounded-2xl ${refund ? 'bg-line text-muted' : 'bg-surface shadow-card'}`}
+      className={`flex overflow-hidden rounded-card ${refund ? 'bg-line text-muted' : 'bg-surface shadow-card'}`}
     >
       <div
         className={`flex w-24 shrink-0 flex-col items-center justify-center border-r-2 border-dashed px-2 py-4 ${refund ? 'border-control' : 'border-surface bg-accent-soft text-accent-strong'}`}

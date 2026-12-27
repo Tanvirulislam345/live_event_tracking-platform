@@ -28,6 +28,11 @@ export async function openPage(browser: Browser, options: VisitOptions = {}) {
   return { page, context };
 }
 
+/** The avatar at the top right. It opens the menu with the button to sign out. */
+export function accountButton(page: Page): Locator {
+  return page.getByRole('button', { name: /^Your account/ });
+}
+
 export async function openSeatMap(browser: Browser, options?: VisitOptions) {
   const visit = await openPage(browser, options);
   await expect(visit.page.getByRole('grid', { name: 'Seats' })).toBeVisible();

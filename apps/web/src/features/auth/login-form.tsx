@@ -25,11 +25,19 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
             : getErrorMessage(login.error)}
         </Notice>
       )}
-      <TextField label="Email" name="email" type="email" autoComplete="username" required />
+      <TextField
+        label="Email"
+        name="email"
+        type="email"
+        placeholder="you@example.com"
+        autoComplete="username"
+        required
+      />
       <TextField
         label="Password"
         name="password"
         type="password"
+        placeholder="Your password"
         autoComplete="current-password"
         required
       />

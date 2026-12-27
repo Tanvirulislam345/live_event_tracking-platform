@@ -70,7 +70,7 @@ function Dashboard({ event }: { event: EventSummary }) {
         aria-busy={isUpdating}
         className={`space-y-5 transition-opacity ${isUpdating ? 'opacity-60 delay-200' : ''}`}
       >
-        <AsyncBoundary loading={<Skeleton className="h-28 rounded-3xl" />}>
+        <AsyncBoundary loading={<Skeleton className="h-28 rounded-card" />}>
           <SalesTotals slug={slug} range={range} />
         </AsyncBoundary>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">

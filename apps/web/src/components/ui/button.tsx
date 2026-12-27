@@ -13,7 +13,7 @@ export type ButtonVariant = keyof typeof VARIANTS;
 
 /** The look of a button, also for a link that should look like one. */
 export function buttonStyle(variant: ButtonVariant = 'primary', className = ''): string {
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-control font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
 }
 
 interface ButtonProps extends ComponentProps<'button'> {

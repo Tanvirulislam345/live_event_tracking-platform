@@ -11,7 +11,7 @@ export function SeatMapSkeleton() {
           <Skeleton className="h-14" />
           <Skeleton className="h-96" />
         </div>
-        <Skeleton className="hidden h-48 rounded-3xl lg:block" />
+        <Skeleton className="hidden h-48 rounded-card lg:block" />
       </div>
     </SkeletonGroup>
   );

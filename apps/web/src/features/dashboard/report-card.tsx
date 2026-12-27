@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AsyncBoundary } from '@/components/ui/async-boundary';
+import { Card } from '@/components/ui/card';
 
 interface ReportCardProps {
   title: string;
@@ -10,9 +11,9 @@ interface ReportCardProps {
 /** Each report loads and fails by itself, so one error does not take the others away. */
 export function ReportCard({ title, loading, children }: ReportCardProps) {
   return (
-    <section aria-label={title} className="min-w-0 rounded-3xl bg-surface p-5 shadow-card sm:p-6">
+    <Card aria-label={title}>
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>
       <AsyncBoundary loading={loading}>{children}</AsyncBoundary>
-    </section>
+    </Card>
   );
 }

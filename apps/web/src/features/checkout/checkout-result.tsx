@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { buttonStyle } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Icon, type IconName } from '@/components/ui/icon';
 import type { BookingDetails } from '@/lib/api-types';
 import type { CheckoutState } from './checkout-state';
@@ -83,17 +84,14 @@ export function CheckoutResult({ booking, state }: CheckoutResultProps) {
   const problems = booking.payments.flatMap(({ problem }) => problem ?? []);
 
   return (
-    <section
-      role="status"
-      className="flex flex-col items-start gap-4 rounded-3xl bg-surface p-5 shadow-card sm:p-8"
-    >
+    <Card role="status" className="flex flex-col items-start gap-4">
       <span className={`rounded-full p-3 ${style}`}>
         <Icon name={icon} className="size-7" />
       </span>
       <h2 className="text-lg font-semibold sm:text-xl">{title}</h2>
       <p>{text}</p>
       {problems.map((problem) => (
-        <p key={problem} className="rounded-2xl bg-canvas px-4 py-3">
+        <p key={problem} className="rounded-card bg-canvas px-4 py-3">
           {problem}
         </p>
       ))}
@@ -110,6 +108,6 @@ export function CheckoutResult({ booking, state }: CheckoutResultProps) {
           Choose seats again
         </Link>
       )}
-    </section>
+    </Card>
   );
 }

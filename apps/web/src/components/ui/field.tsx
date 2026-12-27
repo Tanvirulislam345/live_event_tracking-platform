@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Icon } from './icon';
 
 const CONTROL_STYLE =
-  'min-h-12 w-full rounded-xl border border-control bg-surface px-3 text-base text-ink';
+  'min-h-12 w-full rounded-control border border-control bg-surface px-3 text-base text-ink placeholder:text-muted';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

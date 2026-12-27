@@ -25,8 +25,8 @@ export function CancelSeats({ booking }: { booking: BookingDetails }) {
         </Notice>
       )}
       {activeSeats.length > 0 && !hasStarted && (
-        <details className="group rounded-3xl bg-surface shadow-card">
-          <summary className="cursor-pointer rounded-3xl px-5 py-4 font-semibold sm:px-6">
+        <details className="group rounded-card bg-surface shadow-card">
+          <summary className="cursor-pointer rounded-card px-5 py-4 font-semibold sm:px-6">
             Cancel seats
           </summary>
           <div className="space-y-4 px-5 pb-5 sm:px-6 sm:pb-6">
@@ -36,7 +36,7 @@ export function CancelSeats({ booking }: { booking: BookingDetails }) {
                 {activeSeats.map(({ label }) => (
                   <label
                     key={label}
-                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-line px-3 font-semibold has-checked:border-danger has-checked:bg-danger-soft"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border-2 border-line px-3 font-semibold has-checked:border-danger has-checked:bg-danger-soft"
                   >
                     <input
                       type="checkbox"
@@ -76,7 +76,7 @@ function RefundPreview({ refund }: { refund: RefundSummary | undefined }) {
   if (!refund) return <Skeleton className="h-20" />;
 
   return (
-    <div role="status" className="rounded-2xl bg-canvas px-4 py-3">
+    <div role="status" className="rounded-card bg-canvas px-4 py-3">
       <p className="text-lg font-semibold">Refund {formatBdt(refund.refundPoisha)}</p>
       <p className="text-sm text-muted">
         {refund.refundBps / 100}% of the seat price after discounts. The service fee and VAT are not

@@ -24,7 +24,7 @@ export function QuoteTotal({ slug, selected, coupon }: QuoteTotalProps) {
           {formatBdt(data.payablePoisha)}
         </p>
       ) : (
-        <Skeleton className="h-6 w-28 rounded-lg" />
+        <Skeleton className="h-6 w-28 rounded-control" />
       )}
       <p className="mt-1 text-sm text-muted">Total with fee and VAT</p>
       {coupon && data && (

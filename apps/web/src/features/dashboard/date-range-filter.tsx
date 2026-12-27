@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { TextField } from '@/components/ui/field';
 import { countDays, getRangeUntil, MAX_DAYS, type DateRange } from './date-range';
 
@@ -34,7 +35,7 @@ export function DateRangeFilter({ range, eventDay, timeZone, onChange }: DateRan
   }
 
   return (
-    <section aria-label="Days to show" className="rounded-3xl bg-surface p-5 shadow-card sm:p-6">
+    <Card aria-label="Days to show">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-1.5 font-medium">Until the day of the event</p>
@@ -49,7 +50,7 @@ export function DateRangeFilter({ range, eventDay, timeZone, onChange }: DateRan
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => choose(preset)}
-                  className={`min-h-12 rounded-xl border px-4 font-medium transition-colors ${
+                  className={`min-h-12 rounded-control border px-4 font-medium transition-colors ${
                     isActive
                       ? 'border-accent bg-accent-soft text-accent-strong'
                       : 'border-control hover:bg-canvas'
@@ -80,6 +81,6 @@ export function DateRangeFilter({ range, eventDay, timeZone, onChange }: DateRan
         </p>
       )}
       <p className="mt-3 text-sm text-muted">Each day begins at midnight in {timeZone}.</p>
-    </section>
+    </Card>
   );
 }

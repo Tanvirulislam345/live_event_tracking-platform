@@ -16,7 +16,7 @@ export function ErrorPanel({ error, onRetry }: ErrorPanelProps) {
   return (
     <div
       role="alert"
-      className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-3xl bg-surface px-6 py-10 text-center shadow-card"
+      className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-card bg-surface px-6 py-10 text-center shadow-card"
     >
       <span className="rounded-full bg-danger-soft p-3 text-danger">
         <Icon name="alert" className="size-7" />

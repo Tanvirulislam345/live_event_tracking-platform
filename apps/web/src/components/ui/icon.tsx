@@ -6,6 +6,7 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   down: 'M6 9l6 6 6-6',
   info: 'M12 11v6m0-9.5v.01M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18',
+  signOut: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h9',
   ticket: 'M3 7h18v3.5a1.5 1.5 0 0 0 0 3V17H3v-3.5a1.5 1.5 0 0 0 0-3zM14 7v2m0 2v2m0 2v2',
 };
 

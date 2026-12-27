@@ -11,7 +11,7 @@ export function BookingList() {
 
   if (bookings.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-3xl bg-surface px-6 py-12 text-center shadow-card">
+      <div className="flex flex-col items-center gap-4 rounded-card bg-surface px-6 py-12 text-center shadow-card">
         <p className="text-muted">You have no bookings yet.</p>
         <Link href="/" className={buttonStyle()}>
           See all events

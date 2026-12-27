@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 export function Skeleton({ className }: { className: string }) {
   return (
     <div
-      className={`animate-shimmer rounded-2xl bg-linear-to-r from-line via-canvas to-line bg-size-[200%_100%] ${className}`}
+      className={`animate-shimmer rounded-card bg-linear-to-r from-line via-canvas to-line bg-size-[200%_100%] ${className}`}
     />
   );
 }

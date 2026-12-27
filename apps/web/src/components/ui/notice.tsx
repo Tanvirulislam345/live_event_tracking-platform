@@ -20,7 +20,7 @@ export function Notice({ tone, title, children }: NoticeProps) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`flex gap-3 rounded-2xl px-4 py-3 text-sm ${style}`}
+      className={`flex gap-3 rounded-card px-4 py-3 text-sm ${style}`}
     >
       <Icon name={icon} />
       <div className="min-w-0">

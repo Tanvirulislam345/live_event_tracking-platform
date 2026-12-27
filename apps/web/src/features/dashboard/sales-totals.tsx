@@ -18,7 +18,7 @@ export function SalesTotals({ slug, range }: { slug: string; range: DateRange })
 /** One line on a phone, so also a very large amount fits. */
 function Total({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 rounded-3xl bg-surface px-5 py-4 shadow-card sm:block sm:p-6">
+    <div className="flex items-baseline justify-between gap-4 rounded-card bg-surface px-5 py-4 shadow-card sm:block sm:p-6">
       <dt className="text-muted">{label}</dt>
       <dd className="text-lg font-semibold sm:mt-1 sm:text-xl">{value}</dd>
     </div>

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { EVENT_PATH, holdSeats, openSeatMap, PHONE, seat } from './support/helpers';
+import { accountButton, EVENT_PATH, holdSeats, openSeatMap, PHONE, seat } from './support/helpers';
 
 test('names a selected seat that somebody else took and keeps the rest', async ({ browser }) => {
   const anna = await openSeatMap(browser);
@@ -53,7 +53,7 @@ test('works with the keyboard only', async ({ browser }) => {
   const { page } = await openSeatMap(browser);
 
   await expect(page.getByRole('button', { name: 'Hold seats' })).toBeVisible();
-  await page.getByRole('button', { name: 'Sign out' }).focus();
+  await accountButton(page).focus();
   await page.keyboard.press('Tab');
   await expect(seat(page, 'A-1')).toBeFocused();
 
@@ -122,6 +122,7 @@ test('explains an unknown event and a wrong password', async ({ browser }) => {
   await page.goto('/events/unknown');
   await expect(page.getByText('Event not found')).toBeVisible();
 
+  await accountButton(page).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByLabel('Email').fill('customer@example.com');
   await page.getByLabel('Password').fill('wrong');

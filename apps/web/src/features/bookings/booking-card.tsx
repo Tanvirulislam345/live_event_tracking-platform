@@ -13,7 +13,7 @@ export function BookingCard({ booking }: { booking: BookingSummary }) {
   return (
     <Link
       href={`/${page}/${id}`}
-      className="flex flex-col gap-3 rounded-3xl border-2 border-transparent bg-surface p-5 shadow-card transition-colors hover:border-accent sm:flex-row sm:items-center sm:justify-between sm:px-6"
+      className="flex flex-col gap-3 rounded-card border-2 border-transparent bg-surface p-5 shadow-card transition-colors hover:border-accent sm:flex-row sm:items-center sm:justify-between sm:px-6"
     >
       <div className="min-w-0">
         <h2 className="text-lg font-semibold">{event.name}</h2>

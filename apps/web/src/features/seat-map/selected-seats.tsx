@@ -15,7 +15,7 @@ export function SelectedSeats({ selected, onRemove }: SelectedSeatsProps) {
             type="button"
             aria-label={`Remove ${label}`}
             onClick={() => onRemove(label)}
-            className="flex min-h-9 items-center gap-1 rounded-full bg-accent-soft pr-2 pl-3 font-semibold whitespace-nowrap text-accent-strong hover:bg-line"
+            className="flex min-h-9 items-center gap-1 rounded-control bg-accent-soft pr-2 pl-3 font-semibold whitespace-nowrap text-accent-strong hover:bg-line"
           >
             {label}
             <Icon name="close" className="size-4" />

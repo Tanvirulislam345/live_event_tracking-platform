@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import type { Booking } from '@/features/bookings/booking-queries';
 import { getErrorMessage } from '@/lib/api-client';
@@ -19,10 +20,7 @@ export function PaymentPanel({ booking, state }: PaymentPanelProps) {
   const error = pay.error ?? release.error;
 
   return (
-    <section
-      aria-label="Payment"
-      className="space-y-5 rounded-3xl bg-surface p-5 shadow-card sm:p-8"
-    >
+    <Card aria-label="Payment" className="space-y-5">
       <HoldCountdown booking={booking} />
       {isWaiting && (
         <Notice tone="info" title="Waiting for the payment result">
@@ -61,6 +59,6 @@ export function PaymentPanel({ booking, state }: PaymentPanelProps) {
           </Button>
         )}
       </div>
-    </section>
+    </Card>
   );
 }

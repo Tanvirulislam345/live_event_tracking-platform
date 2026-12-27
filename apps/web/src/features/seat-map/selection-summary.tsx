@@ -22,7 +22,7 @@ export function SelectionSummary({ event, connection, selection }: SelectionSumm
   return (
     <section
       aria-label="Your selection"
-      className="sticky bottom-0 z-20 -mx-4 space-y-3 rounded-t-3xl bg-surface p-4 shadow-sheet lg:top-6 lg:bottom-auto lg:mx-0 lg:rounded-3xl lg:p-6 lg:shadow-card"
+      className="sticky bottom-0 z-20 -mx-4 space-y-3 rounded-t-card bg-surface p-4 shadow-sheet lg:top-22 lg:bottom-auto lg:mx-0 lg:rounded-card lg:p-6 lg:shadow-card"
     >
       <h2 className="hidden text-lg font-semibold lg:block">Your seats</h2>
       <SelectionMessages selection={selection} />

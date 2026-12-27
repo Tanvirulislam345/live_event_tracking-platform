@@ -11,7 +11,7 @@ export function EventList() {
 
   if (events.length === 0) {
     return (
-      <p className="rounded-3xl bg-surface px-6 py-12 text-center text-muted shadow-card">
+      <p className="rounded-card bg-surface px-6 py-12 text-center text-muted shadow-card">
         There are no events yet. Please come back later.
       </p>
     );

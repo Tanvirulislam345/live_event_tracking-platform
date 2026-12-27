@@ -18,7 +18,7 @@ export function EventCard({ event, isOrganizer }: EventCardProps) {
   return (
     <Link
       href={isOrganizer ? `${seatMapPath}/dashboard` : seatMapPath}
-      className="group grid overflow-hidden rounded-3xl bg-surface shadow-card md:grid-cols-[1.2fr_1fr]"
+      className="group grid overflow-hidden rounded-card bg-surface shadow-card md:grid-cols-[1.2fr_1fr]"
     >
       <StageScene className="h-48 w-full sm:h-64 md:h-full md:min-h-84" />
       <div className="flex flex-col justify-between gap-6 p-5 sm:p-8">

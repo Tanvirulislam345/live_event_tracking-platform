@@ -24,7 +24,7 @@ export function CouponField({ coupon, onChange }: CouponFieldProps) {
         type="button"
         aria-label={`Remove coupon ${coupon}`}
         onClick={() => onChange(null)}
-        className="flex min-h-9 max-w-full items-center gap-1.5 rounded-full border border-dashed border-control px-3 text-sm font-semibold hover:bg-canvas"
+        className="flex min-h-9 max-w-full items-center gap-1.5 rounded-control border border-dashed border-control px-3 text-sm font-semibold hover:bg-canvas"
       >
         <Icon name="ticket" className="size-4" />
         <span className="truncate">{coupon}</span>
@@ -55,7 +55,7 @@ export function CouponField({ coupon, onChange }: CouponFieldProps) {
         maxLength={50}
         autoFocus
         autoComplete="off"
-        className="min-h-11 w-full min-w-0 rounded-xl border border-control bg-surface px-3 text-base placeholder:text-muted"
+        className="min-h-11 w-full min-w-0 rounded-control border border-control bg-surface px-3 text-base placeholder:text-muted"
       />
       <Button type="submit" variant="secondary">
         Apply
