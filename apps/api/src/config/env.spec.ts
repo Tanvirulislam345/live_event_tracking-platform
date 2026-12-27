@@ -22,4 +22,9 @@ describe('loadEnv', () => {
   it('names the variable that is missing', () => {
     expect(() => loadEnv({ ...validEnv, DATABASE_URL: undefined })).toThrow('DATABASE_URL');
   });
+
+  it('treats an empty value like a missing one', () => {
+    expect(loadEnv({ ...validEnv, HOLDS_PER_MINUTE: '' }).HOLDS_PER_MINUTE).toBe(10);
+    expect(() => loadEnv({ ...validEnv, JWT_SECRET: '' })).toThrow('JWT_SECRET');
+  });
 });

@@ -19,7 +19,9 @@ export type Env = z.infer<typeof envSchema>;
 
 /** Reads and checks the environment once, so a missing value stops the app at startup. */
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = envSchema.safeParse(source);
+  // A line like "API_PORT=" in .env gives an empty text. It counts as missing, so the default is used.
+  const filled = Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
+  const result = envSchema.safeParse(filled);
 
   if (!result.success) {
     throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
