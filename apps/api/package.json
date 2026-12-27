@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "answers": "vitest run test/answers.spec.ts --disable-console-intercept"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",

@@ -1,10 +1,6 @@
 import { asc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { bookings } from '../src/database/schema/index.js';
-import { seedBookings } from '../src/database/seed-bookings.js';
-import { HoldsService } from '../src/modules/holds/holds.service.js';
-import { PaymentsService } from '../src/modules/payments/payments.service.js';
-import { WebhookService } from '../src/modules/payments/webhook.service.js';
 import type {
   BookingsReport,
   DaysReport,
@@ -14,6 +10,7 @@ import type {
 import { createCustomers, EVENT, hold, loadAppendixA } from './support/hold-helpers.js';
 import { createEvent, sendWebhook, startPayment } from './support/payment-helpers.js';
 import { createReportReader, readAllPages, type ReportReader } from './support/report-helpers.js';
+import { cancelSeatsOfB2, seedAppendixB } from './support/seed-helpers.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
 const RANGE = { from: '2026-12-30', to: '2027-01-12' };
@@ -27,21 +24,10 @@ describe('reports of an organizer', () => {
   beforeAll(async () => {
     api = await createTestApp();
     await loadAppendixA(api);
-    await seedBookings({
-      database: api.database,
-      clock: api.clock,
-      holds: api.app.get(HoldsService, { strict: false }),
-      payments: api.app.get(PaymentsService, { strict: false }),
-      webhooks: api.app.get(WebhookService, { strict: false }),
-    });
+    await seedAppendixB(api);
 
     const saved = await api.database.select().from(bookings).orderBy(asc(bookings.paidAt));
-    api.clock.set('2027-01-12T13:00:01Z');
-    const response = await api.request(`/bookings/${saved[1]!.id}/cancellations`, {
-      method: 'POST',
-      headers: { ...(await api.signIn(CUSTOMER)), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seats: ['C-3', 'C-4'] }),
-    });
+    const response = await cancelSeatsOfB2(api, saved[1]!.id);
     expect(response.status).toBe(201);
 
     read = await createReportReader(api, EVENT);

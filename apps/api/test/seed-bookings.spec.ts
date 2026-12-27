@@ -1,10 +1,6 @@
 import { asc } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { seedBookings } from '../src/database/seed-bookings.js';
 import { bookings, webhookEvents } from '../src/database/schema/index.js';
-import { HoldsService } from '../src/modules/holds/holds.service.js';
-import { PaymentsService } from '../src/modules/payments/payments.service.js';
-import { WebhookService } from '../src/modules/payments/webhook.service.js';
 import {
   createCustomers,
   hold,
@@ -13,6 +9,7 @@ import {
   type Customer,
 } from './support/hold-helpers.js';
 import { createEvent, sendWebhook, startPayment } from './support/payment-helpers.js';
+import { seedAppendixB } from './support/seed-helpers.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
 describe('seed bookings of Appendix B', () => {
@@ -25,14 +22,7 @@ describe('seed bookings of Appendix B', () => {
   beforeEach(() => removeBookings(api));
   afterAll(() => api.close());
 
-  const seed = () =>
-    seedBookings({
-      database: api.database,
-      clock: api.clock,
-      holds: api.app.get(HoldsService, { strict: false }),
-      payments: api.app.get(PaymentsService, { strict: false }),
-      webhooks: api.app.get(WebhookService, { strict: false }),
-    });
+  const seed = () => seedAppendixB(api);
 
   it('creates six paid bookings of 51,410 BDT in total', async () => {
     const results = await seed();
