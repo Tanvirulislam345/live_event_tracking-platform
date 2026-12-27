@@ -1,4 +1,4 @@
-# Runs the same commands as the "Checks" part of the README. The three jobs run at the same time.
+# Runs the same commands as the "Run the automated tests" part of the README. The three jobs run at the same time.
 # The tests start their own PostgreSQL and Redis with test values, so no secrets are needed.
 name: Checks
 
