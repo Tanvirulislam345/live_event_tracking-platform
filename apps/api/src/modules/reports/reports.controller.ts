@@ -11,6 +11,7 @@ import {
   ReportsService,
   type BookingsReport,
   type DaysReport,
+  type PaymentProblems,
   type SectionsReport,
 } from './reports.service.js';
 
@@ -44,5 +45,13 @@ export class ReportsController {
     @Query({ schema: bookingListSchema }) input: BookingListInput,
   ): Promise<BookingsReport> {
     return this.reports.getBookings(user, slug, input);
+  }
+
+  @Get('payment-problems')
+  getPaymentProblems(
+    @CurrentUser() user: SessionUser,
+    @Param('slug') slug: string,
+  ): Promise<PaymentProblems> {
+    return this.reports.getPaymentProblems(user, slug);
   }
 }

@@ -38,6 +38,7 @@ const ROUTES: Record<string, Access> = {
   'GET /events/:slug/reports/days': 'organizer',
   'GET /events/:slug/reports/sections': 'organizer',
   'GET /events/:slug/reports/bookings': 'organizer',
+  'GET /events/:slug/reports/payment-problems': 'organizer',
   // The signature protects the webhook and the random reference protects the pay page.
   'POST /webhooks/payment': 'everyone',
   'GET /fake-gateway/:reference': 'everyone',

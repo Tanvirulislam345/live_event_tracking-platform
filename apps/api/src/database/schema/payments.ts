@@ -46,6 +46,10 @@ export const payments = pgTable(
     uniqueIndex('payments_one_succeeded')
       .on(table.bookingId)
       .where(sql`${table.status} = 'SUCCEEDED'`),
+    // Holds only the few payments with a problem, so the dashboard does not read all payments.
+    index('payments_problem_index')
+      .on(table.id)
+      .where(sql`${table.problem} is not null`),
     check(
       'payments_problem_matches_status',
       sql`(${table.problem} is not null) = (${table.status} in ('AMOUNT_MISMATCH', 'REFUND_DUE'))`,

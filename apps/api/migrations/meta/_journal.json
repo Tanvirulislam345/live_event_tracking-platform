@@ -57,6 +57,13 @@
       "when": 1798353481715,
       "tag": "0007_prepare_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798355788221,
+      "tag": "0008_add_payment_problem_index",
+      "breakpoints": true
     }
   ]
 }

@@ -7,12 +7,15 @@ import { findVisibleEvent } from '../seat-map/seat-map.repository.js';
 import { formatCursor, type BookingListInput, type DateRange } from './report.schema.js';
 import {
   readPaidBookings,
+  readPaymentProblems,
   readRefundsByDay,
   readSalesByDay,
   readSectionSizes,
   readSoldSeatsBySection,
   type ReportScope,
 } from './reports.repository.js';
+
+const MAX_PROBLEMS = 100;
 
 /** The numbers of the organizer dashboard. Each report runs a fixed number of queries. */
 @Injectable()
@@ -98,18 +101,29 @@ export class ReportsService {
     };
   }
 
-  /** The event of another organizer looks like it does not exist. */
+  /** Has no date range, because somebody must look at a problem however old it is. */
+  async getPaymentProblems(user: SessionUser, slug: string) {
+    const event = await this.getEvent(user, slug);
+    return readPaymentProblems(this.database, event.id, MAX_PROBLEMS);
+  }
+
   private async getScope(user: SessionUser, slug: string, range: DateRange): Promise<ReportScope> {
+    const event = await this.getEvent(user, slug);
+    return { eventId: event.id, timeZone: event.timeZone, from: range.from, to: range.to };
+  }
+
+  /** The event of another organizer looks like it does not exist. */
+  private async getEvent(user: SessionUser, slug: string) {
     const event = await findVisibleEvent(this.database, user, slug);
     if (!event) throw new NotFoundException('Event not found');
-
-    return { eventId: event.id, timeZone: event.timeZone, from: range.from, to: range.to };
+    return event;
   }
 }
 
 export type DaysReport = Awaited<ReturnType<ReportsService['getDays']>>;
 export type SectionsReport = Awaited<ReturnType<ReportsService['getSections']>>;
 export type BookingsReport = Awaited<ReturnType<ReportsService['getBookings']>>;
+export type PaymentProblems = Awaited<ReturnType<ReportsService['getPaymentProblems']>>;
 
 /** ["2026-12-31", "2027-01-01"]. These are calendar days without a time, so UTC is safe here. */
 function listDays({ from, to }: DateRange): string[] {

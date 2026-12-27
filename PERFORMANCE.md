@@ -168,8 +168,8 @@ Execution Time: 0.492 ms
 
 ## Number of SQL queries
 
-Every report sends 3 queries, for 10 rows and for 100 rows, for 1 day and for 91 days: one checks that the event belongs
-to the organizer and two read the numbers. The seats of a whole page of bookings are read with one query.
+Every report above sends 3 queries, for 10 rows and for 100 rows, for 1 day and for 91 days: one checks that the event
+belongs to the organizer and two read the numbers. The list of payment problems sends 2. The seats of a whole page of bookings are read with one query.
 
 ## Run it yourself
 

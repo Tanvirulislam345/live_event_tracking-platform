@@ -8,9 +8,11 @@ import { WebhookService } from '../src/modules/payments/webhook.service.js';
 import type {
   BookingsReport,
   DaysReport,
+  PaymentProblems,
   SectionsReport,
 } from '../src/modules/reports/reports.service.js';
-import { EVENT, loadAppendixA } from './support/hold-helpers.js';
+import { createCustomers, EVENT, hold, loadAppendixA } from './support/hold-helpers.js';
+import { createEvent, sendWebhook, startPayment } from './support/payment-helpers.js';
 import { createReportReader, readAllPages, type ReportReader } from './support/report-helpers.js';
 import { createTestApp, type TestApp } from './support/test-app.js';
 
@@ -136,6 +138,30 @@ describe('reports of an organizer', () => {
 
     expect(await readBookings({ status: 'PAID' })).toHaveLength(5);
     expect(await readBookings({ status: 'PARTIALLY_CANCELLED' })).toHaveLength(1);
+  });
+
+  it('lists the payments that need a check with the reason, newest first', async () => {
+    const readProblems = async () => (await read<PaymentProblems>('payment-problems', {})).body;
+    expect(await readProblems()).toEqual([]);
+
+    const [customer] = await createCustomers(api, 1);
+    const startPaymentFor = async (seats: string[]) => {
+      const { hold: booking } = await hold(api, customer!, seats);
+      const { payment } = await startPayment(api, customer!, booking.id);
+      return { id: booking.id, payment };
+    };
+
+    const wrongAmount = await startPaymentFor(['M-1', 'M-2']);
+    await sendWebhook(api, createEvent(wrongAmount.payment, { amount: 1 }));
+    const givenBack = await startPaymentFor(['M-3', 'M-4']);
+    await api.request(`/holds/${givenBack.id}`, { method: 'DELETE', headers: customer! });
+    await sendWebhook(api, createEvent(givenBack.payment));
+
+    const problems = await readProblems();
+    expect(problems.map(({ status, problem }) => [status, problem])).toEqual([
+      ['REFUND_DUE', 'The seats were given back before the payment came.'],
+      ['AMOUNT_MISMATCH', expect.stringContaining('The gateway reported 1 BDT')],
+    ]);
   });
 
   it.each([

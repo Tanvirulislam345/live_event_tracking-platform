@@ -1,9 +1,10 @@
-import { and, asc, count, desc, eq, gte, isNull, like, lt, sql, sum } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, like, lt, sql, sum } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import type { Executor } from '../../database/database.js';
 import {
   bookings,
   bookingSeats,
+  payments,
   refunds,
   seatRows,
   seats,
@@ -128,6 +129,25 @@ export function readPaidBookings(
       ),
     )
     .orderBy(desc(bookings.paidAt), desc(bookings.id))
+    .limit(limit);
+}
+
+/** Money that did not confirm a booking, newest first. `problem` holds the reason. */
+export function readPaymentProblems(executor: Executor, eventId: number, limit: number) {
+  return executor
+    .select({
+      id: payments.id,
+      status: payments.status,
+      problem: payments.problem,
+      startedAt: payments.createdAt,
+      customerEmail: users.email,
+      payablePoisha: bookings.payablePoisha,
+    })
+    .from(payments)
+    .innerJoin(bookings, eq(bookings.id, payments.bookingId))
+    .innerJoin(users, eq(users.id, bookings.customerId))
+    .where(and(eq(bookings.eventId, eventId), isNotNull(payments.problem)))
+    .orderBy(desc(payments.id))
     .limit(limit);
 }
 

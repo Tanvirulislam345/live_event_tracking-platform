@@ -1,0 +1,1 @@
+CREATE INDEX "payments_problem_index" ON "payments" USING btree ("id") WHERE "payments"."problem" is not null;

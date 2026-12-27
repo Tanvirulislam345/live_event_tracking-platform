@@ -93,6 +93,8 @@ included. A range can have at most 366 days.
   the range. Cancelled seats do not count.
 - `GET /events/:slug/reports/bookings` lists the paid bookings, newest first. Optional: `email` (a part is enough),
   `status`, `limit` (up to 100) and `cursor`, which is the `nextCursor` of the page before.
+- `GET /events/:slug/reports/payment-problems` lists payments with a wrong amount or a refund due, with the reason. It
+  has no date range, so an old problem stays visible.
 
 To try them with 200,000 paid bookings, create the large test event. It takes about a minute and customers cannot see it:
 

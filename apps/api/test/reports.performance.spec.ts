@@ -46,6 +46,7 @@ describe('TC-22: reports with 200,000 bookings', () => {
     ['email that nobody has', 'bookings', { email: 'nobody' }],
     ['email that everybody has', 'bookings', { email: 'example.com', limit: '100' }],
     ['email and status', 'bookings', { email: '99', status: 'CANCELLED', limit: '100' }],
+    ['payment problems', 'payment-problems', {}],
     ['rare status', 'bookings', { status: 'CANCELLED', limit: '100' }],
   ])(`answers in under ${MAX_MS} ms: %s`, async (_, name, query) => {
     const times: number[] = [];

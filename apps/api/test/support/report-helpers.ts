@@ -5,7 +5,7 @@ import { users } from '../../src/database/schema/index.js';
 import type { BookingsReport } from '../../src/modules/reports/reports.service.js';
 import type { TestApp } from './test-app.js';
 
-export type ReportName = 'days' | 'sections' | 'bookings';
+export type ReportName = 'days' | 'sections' | 'bookings' | 'payment-problems';
 
 /** Signs in the organizer and returns a function that calls the reports of one event. */
 export async function createReportReader(api: TestApp, eventSlug: string) {
