@@ -311,6 +311,8 @@ npm test -w api
 npm test -w web
 ```
 
+GitHub Actions runs the same checks on every push (`.github/workflows/checks.yml`).
+
 ## Trade-offs
 
 - **Locking the whole row is slower than locking seats.** Two customers in the same row wait for each other for a few
