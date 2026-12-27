@@ -40,7 +40,7 @@ export const SeatButton = memo(function SeatButton({
       } ${isMarked ? 'ring-3 ring-danger ring-offset-2 ring-offset-canvas' : ''}`}
     >
       {icon && <Icon name={icon} className={`size-4 ${isSelected ? 'animate-pop' : ''}`} />}
-      <span className={icon ? 'text-xs' : ''}>{seat.number}</span>
+      <span className={icon ? 'text-sm' : ''}>{seat.number}</span>
     </button>
   );
 });

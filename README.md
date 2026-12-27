@@ -84,6 +84,9 @@ the result every 2 seconds.
 
 ## Reports
 
+Sign in as the organizer and open an event to see the dashboard at `/events/:slug/dashboard`. It first shows the 30 days
+until the event. The large test event sold earlier, so choose 90 days there.
+
 Only the organizer of the event can read them. `from` and `to` are days in the time zone of the event and both are
 included. A range can have at most 366 days.
 

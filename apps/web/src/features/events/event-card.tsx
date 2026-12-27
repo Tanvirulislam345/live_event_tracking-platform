@@ -5,13 +5,19 @@ import { Icon } from '@/components/ui/icon';
 import type { EventSummary } from '@/lib/api-types';
 import { formatDay, formatMonth, formatWeekdayTime } from '@/lib/format';
 
-/** The whole card is one link, so it is easy to hit on a phone. */
-export function EventCard({ event }: { event: EventSummary }) {
+interface EventCardProps {
+  event: EventSummary;
+  isOrganizer: boolean;
+}
+
+/** The whole card is one link: to the seats for a customer and to the reports for an organizer. */
+export function EventCard({ event, isOrganizer }: EventCardProps) {
   const { slug, name, startsAt, timeZone } = event;
+  const seatMapPath = `/events/${encodeURIComponent(slug)}`;
 
   return (
     <Link
-      href={`/events/${encodeURIComponent(slug)}`}
+      href={isOrganizer ? `${seatMapPath}/dashboard` : seatMapPath}
       className="group grid overflow-hidden rounded-3xl bg-surface shadow-card md:grid-cols-[1.2fr_1fr]"
     >
       <StageScene className="h-48 w-full sm:h-64 md:h-full md:min-h-84" />
@@ -27,7 +33,7 @@ export function EventCard({ event }: { event: EventSummary }) {
           </div>
         </div>
         <span className={buttonStyle('primary', 'self-start group-hover:bg-accent-strong')}>
-          Choose seats
+          {isOrganizer ? 'Open dashboard' : 'Choose seats'}
           <Icon name="arrow" className="size-5 transition-transform group-hover:translate-x-1" />
         </span>
       </div>

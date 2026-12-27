@@ -1,15 +1,13 @@
 'use client';
 
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { apiFetch } from '@/lib/api-client';
-import type { EventSummary } from '@/lib/api-types';
+import { useProfile } from '@/features/auth/use-session';
 import { EventCard } from './event-card';
+import { eventsQuery } from './event-queries';
 
 export function EventList() {
-  const { data: events } = useSuspenseQuery({
-    queryKey: ['events'],
-    queryFn: ({ signal }) => apiFetch<EventSummary[]>('/events', { signal }),
-  });
+  const { data: events } = useSuspenseQuery(eventsQuery);
+  const isOrganizer = useProfile()?.role === 'organizer';
 
   if (events.length === 0) {
     return (
@@ -23,7 +21,7 @@ export function EventList() {
     <ul className="space-y-6 pb-10">
       {events.map((event) => (
         <li key={event.slug}>
-          <EventCard event={event} />
+          <EventCard event={event} isOrganizer={isOrganizer} />
         </li>
       ))}
     </ul>

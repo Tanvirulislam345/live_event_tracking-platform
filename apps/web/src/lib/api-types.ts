@@ -99,6 +99,53 @@ export interface BookingDetails {
   payments: { status: PaymentStatus; problem: string | null }[];
 }
 
+/** One day of the report. The date is a calendar day like "2026-12-31". */
+export interface DaySales {
+  date: string;
+  bookings: number;
+  revenuePoisha: number;
+  refundPoisha: number;
+}
+
+export interface DaysReport {
+  timeZone: string;
+  total: Omit<DaySales, 'date'>;
+  days: DaySales[];
+}
+
+export interface SectionSales {
+  name: string;
+  totalSeats: number;
+  soldSeats: number;
+  /** 1042 means 10.42%. */
+  occupancyBps: number;
+}
+
+export interface PaidBooking {
+  id: string;
+  paidAt: string;
+  status: BookingStatus;
+  customerEmail: string;
+  payablePoisha: number;
+  seats: string[];
+  refundPoisha: number;
+}
+
+export interface BookingsPage {
+  bookings: PaidBooking[];
+  /** Asks for the next page. Null on the last one. */
+  nextCursor: string | null;
+}
+
+export interface PaymentProblem {
+  id: number;
+  status: PaymentStatus;
+  problem: string;
+  startedAt: string;
+  customerEmail: string;
+  payablePoisha: number;
+}
+
 export interface RefundSummary {
   refundBps: number;
   refundPoisha: number;
